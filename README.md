@@ -1,136 +1,152 @@
-# Captor Sonus
+<div align="center">
 
-**Download & Sortieren & Umsortieren – deine Musik, deine Ordner, deine Regeln.**
-Captor Sonus ist eine Windows-Desktop-App (Tauri/Rust), die Musik von YouTube lädt,
-sie nach deinen eigenen Regalen sortiert und dabei Metadaten von Spotify nachzieht.
-Die Oberfläche gibt es auf **Deutsch, Englisch, Chinesisch (vereinfacht) und Japanisch**.
+# 🎵 Captor Sonus
 
----
+**The downloader & sorter for your music library — fetched from YouTube with Spotify metadata, filed into your own shelves.**
 
-## Deutsch
+Built with Tauri 2 · Rust · WebView2
 
-### Was die App kann
+[![Version](https://img.shields.io/badge/version-0.1.0-50dcff?style=for-the-badge)](https://github.com/LordMaster557/Captor-Sonus/releases/latest)
+[![Platform](https://img.shields.io/badge/platform-Windows%20x64-0078d4?style=for-the-badge)]()
+[![Tauri 2](https://img.shields.io/badge/Tauri%202-Rust-5b8cff?style=for-the-badge)]()
+[![License](https://img.shields.io/badge/license-MIT-9a6bff?style=for-the-badge)](LICENSE)
 
-- **YT-Download:** Link einfügen oder einfach einen Suchbegriff eintippen, Qualität
-  wählen (m4a/AAC, MP3 320/192), mit **Prüfen** vorab die Titelliste anschauen und
-  nur ankreuzen, was geladen werden soll. Rausch-Filter (Lyric, Live, Cover …)
-  blenden Unpassendes automatisch aus.
-- **Sortieren:** Die geladene Musik wandert in deine Regal-Struktur
-  (`Genre\Künstler\Album`). Die Genre-Kette läuft über Merk-Dateien, deine
-  bestehenden Regale und zuletzt das Netz (iTunes-Suche) mit eigenem Cache.
-  **Vorschau** zeigt den Plan vorher, **Rückgängig** macht alles zurückdrehbar.
-- **Spotify:** Album-/Playlist-Links ohne eigenen API-Schlüssel auflösen; jeder
-  Titel wird über YouTube gesucht und nach Laufzeit abgeglichen, damit kein
-  Live-Mitschnitt einschleicht. Geladen wird mit Spotify-Tags
-  (Künstler, Titel, Album, Spur).
-- **Platte prüfen:** Die angrenzende Trackliste gegen die Tondateien im
-  Ordner abgleichen – fehlt etwas, steht es ehrlich im Log.
-- **Fortschritt:** Balken mit Dateiname und Prozentsatz beim Download,
-  Titel-Zähler beim Spotify-Umzug.
+**🇬🇧 English** · [🇩🇪 Deutsch](README.de.md)
 
-### Voraussetzungen
+### ⬇ Download
 
-- Windows 10/11 mit der WebView2-Runtime (bei Windows 11 üblicherweise schon da).
-- **Eigene Kopien** von `yt-dlp.exe` und `ffmpeg.exe`/`ffprobe.exe` in einem
-  `tools`-Ordner **neben der App** – oder im PATH:
-  - yt-dlp: <https://github.com/yt-dlp/yt-dlp/releases>
-  - ffmpeg: <https://ffmpeg.org/download.html>
-- Optional: ein `daten`-Ordner neben der App mit deinen Regeln
-  (`regeln.txt`, `genre-karten.txt`, `genre-pfade.txt`, `interpreten.txt`).
-  Ohne ihn läuft die App mit den Default-Regeln aus dem Repo.
+[![Download the latest release](https://img.shields.io/badge/⬇%20Download-Captor%20Sonus%20v0.1.0-50dcff?style=for-the-badge&logo=github&logoColor=white)](https://github.com/LordMaster557/Captor-Sonus/releases/latest)
 
-### Bauen
+The release contains two pieces:
+`Captor-Sonus_v0.1.0_portable.zip` (unzip the folder, drop in your tools, double-click) · `Captor-Sonus_v0.1.0_Source-Code.zip` (complete source code)
 
-```sh
-cargo build --release   # ergibt target\release\captor-sonus.exe
-```
-
-Für Entwicklung mit Live-Frontend: `cargo tauri dev` (benötigt Node/Rust-Toolchain
-nach Tauri-Doku).
-
-### Rechtliches und Sauberhaltung
-
-- **Keine gebündelten Fremd-Binaries:** Das Repo enthält weder yt-dlp noch
-  ffmpeg noch irgendwelche Executables. Du holst sie dir selbst von den
-  offiziellen Seiten und akzeptierst deren Lizenzen
-  (yt-dlp: [Unlicense](https://github.com/yt-dlp/yt-dlp/blob/master/LICENSE),
-  das Zip bringt ISC/MIT-Codes von Drittanbietern mit;
-  ffmpeg: [LGPL 2.1+ bzw. je nach Build GPL 2+](https://ffmpeg.org/legal.html)).
-- **Kein DRM-Knacken:** Die App umgeht keinen Schutz; geladen wird, was die
-  jeweiligen Quellen ohnehin ausgeben.
-- **Spotify:** es werden nur öffentlich einsehbare Metadaten der Embed-Seite
-  gelesen (kein API-Key, kein Spotify-Account, keine Audio-Dateien von Spotify).
-- **Deine Verantwortung:** Das Laden von Audiodaten kann unter den Nutzungs-
-  bedingungen von YouTube und dem jeweiligen lokalen Urheberrecht stehen.
-  Prüfe das für deinen Fall selbst – die App ist ein Werkzeug, keine Erlaubnis.
-- Abhängigkeiten: [Tauri](https://tauri.app) (MIT/Apache-2.0), Rust-Crate
-  `reqwest`/`serde` u. a. (MIT/Apache-2.0) – siehe `Cargo.toml`.
-
-### Lizenz
-
-MIT – siehe [LICENSE](LICENSE).
+</div>
 
 ---
 
-## English
+## Why Captor Sonus?
 
-### What it does
+Most of what you actually listen to lives on YouTube — but fetching it by hand is tedious, the metadata is a mess, and your carefully curated shelf ends up as a pile in the download folder. Captor Sonus runs the whole chain in one window: fetch the audio at good quality, pull clean metadata from Spotify's public pages, match the right take by duration, and file everything into genre/artist/album shelves that follow *your* rules — with a preview before every move and an undo after it.
 
-Captor Sonus is a Windows desktop app (Tauri/Rust) that downloads music from
-YouTube, files it into your own shelf structure, and enriches it with Spotify
-metadata. The UI ships in **German, English, Simplified Chinese and Japanese**.
+No accounts, no telemetry, no installer, no subscription. One folder, double-click, done.
 
-- **YT download:** paste a link or just type a search term, pick a quality
-  (m4a/AAC, MP3 320/192), use **Check** to preview the track list and tick only
-  what should be loaded. Noise filters (lyric, live, cover …) hide junk
-  automatically.
-- **Sorting:** downloaded music moves into your shelf structure
-  (`Genre\Artist\Album`). The genre chain runs over marker files, your existing
-  shelves and finally the web (iTunes lookup) with its own cache.
-  **Preview** shows the plan first, **Undo** makes everything reversible.
-- **Spotify:** resolve album/playlist links without your own API key; every
-  title is searched on YouTube and matched by duration so no live recording
-  sneaks in. Downloads carry Spotify tags (artist, title, album, track).
-- **Disc check:** compares the resolved track list against the audio files
-  actually in a folder – gaps are reported honestly in the log.
-- **Progress:** a bar with file name and percentage while downloading, a
-  title counter during a Spotify run.
+And the name says it all: *captor* captures, *sonus* is Latin for **sound** — the two halves this app joins.
 
-### Requirements
+---
 
-- Windows 10/11 with the WebView2 runtime (usually preinstalled on Windows 11).
-- **Your own copies** of `yt-dlp.exe` and `ffmpeg.exe`/`ffprobe.exe` in a
-  `tools` folder **next to the app** – or anywhere in the PATH:
-  - yt-dlp: <https://github.com/yt-dlp/yt-dlp/releases>
-  - ffmpeg: <https://ffmpeg.org/download.html>
-- Optional: a `daten` folder next to the app with your rules
-  (`regeln.txt`, `genre-karten.txt`, `genre-pfade.txt`, `interpreten.txt`).
-  Without it the app runs with the default rules from this repo.
+## 🎨 Looks & screens
 
-### Build
+Dark glass with two accents (Klar in cyan, Tinte in violet) and the interface in German, English, 中文 and 日本語. Scrollbars, progress bars and dialogs all speak the same house design.
 
-```sh
-cargo build --release   # results in target\release\captor-sonus.exe
+|  YT download · check first  |  YT download · running |
+|:---:|:---:|
+| ![YT link check](screenshots/Captor_Sonus_YT-Link-Check.png) | ![YT link download](screenshots/Captor_Sonus_YT-Link-Download.png) |
+
+|  Spotify · resolve & check  |  Spotify · running |
+|:---:|:---:|
+| ![Spotify link check](screenshots/Captor_Sonus_Spotify-Link-Check.png) | ![Spotify download](screenshots/Captor_Sonus_Spotify-Link-Download_2.png) |
+
+|  Sort · preview of every move  |  Tools · versions & yt-dlp update |
+|:---:|:---:|
+| ![Sorter check](screenshots/Captor_Sonus_Sorter-Check_2.png) | ![Update check](screenshots/Captor_Sonus_Update-Check.png) |
+
+---
+
+## ✨ Features
+
+<table>
+<tr>
+<td width="50%" valign="top">
+
+### ⬇ Download
+- Paste a link **or just type a search term**
+- Quality: m4a/AAC, MP3 320 or 192 kbps
+- **Check** previews the track list first — tick only what you want
+- Noise-filter chips (lyric, live, cover …) hide junk automatically
+- Progress bar with file name and percentage
+
+### 🎧 Spotify metadata
+- Paste album/playlist links — resolved **without your own API key**
+- Audio comes from YouTube, matched by duration so no live recording sneaks in
+- Saved as `Artist - Title.m4a` with Spotify tags (artist, title, album, track)
+- **Disc check** compares the resolved track list against the files on disk
+
+</td>
+<td width="50%" valign="top">
+
+### 🗂 Sort
+- Genre chain: marker files → your existing shelves → web (iTunes) with cache
+- Your rules: structure, album-folder threshold, OST special case
+- **Preview** shows every move before it happens — **undo** reverses it all
+- Pile → shelf in one click, reversible
+
+### 🛠 Tools & languages
+- Tools pane: versions of yt-dlp / ffmpeg / ffprobe next to the app,
+  plus a one-click **yt-dlp update** against the newest GitHub release
+- Interface in German, English, 中文 and 日本語
+- Two looks (Klar / Tinte), dark glass, themed scrollbars
+- Portable: one folder, no install, no admin rights
+
+</td>
+</tr>
+</table>
+
+---
+
+## 📥 Install
+
+**Portable:** unzip `Captor-Sonus_v0.1.0_portable.zip` anywhere you like and double-click `captor-sonus.exe`. No installation, no admin rights.
+
+**Your own tools:** Captor Sonus ships **no** third-party binaries. Put your own copies of `yt-dlp.exe` and `ffmpeg.exe` / `ffprobe.exe` into a `tools` folder next to the exe — or anywhere in the `PATH`:
+
+- yt-dlp: <https://github.com/yt-dlp/yt-dlp/releases>
+- ffmpeg: <https://ffmpeg.org/download.html>
+
+**Runtime:** Windows 10/11 (x64) with the WebView2 runtime (preinstalled on Windows 11). Your rules and memories live in a `daten\` folder next to the exe — move the folder and everything moves with it.
+
+---
+
+## ⚖️ Fair use & disclaimer
+
+Captor Sonus **contains no DRM circumvention and breaks no protection**: it downloads what the sources publish anyway and reads only publicly visible metadata (the Spotify embed page, iTunes genre search). No audio files are ever taken from Spotify itself.
+
+Whether downloading audio is permitted depends on the terms of service of the source and on your local copyright law. Check that for your own case — the app is a tool, not a permission.
+
+Third-party licenses of the tools you bring along: [yt-dlp](https://github.com/yt-dlp/yt-dlp/blob/master/LICENSE) (Unlicense; the release zip ships ISC/MIT third-party code) and [ffmpeg](https://ffmpeg.org/legal.html) (LGPL 2.1+, or GPL 2+ depending on the build). Fetch them from the official pages only.
+
+---
+
+<details>
+<summary><b>🛠️ For developers: build from source</b></summary>
+
+```
+git clone https://github.com/LordMaster557/Captor-Sonus.git
+cd Captor-Sonus
+cargo build --release
+# output: target\release\captor-sonus.exe
 ```
 
-For development with a live frontend: `cargo tauri dev` (Node/Rust toolchain
-according to the Tauri docs).
+- **Stack:** Tauri 2 (Rust backend, single HTML frontend), ureq for HTTP, rfd for folder pickers, ffprobe for tag reads.
+- **Tests:** `cargo test` covers the genre chain, the plan logic, the disc check and the search-name cleanup.
+- **i18n:** interface strings live in `frontend/sprachen.js` (DE/EN/ZH/JA); backend verdicts travel as key codes so the window translates them.
+- **Note:** a few backend log lines are still German while the message localization is rolled out step by step.
 
-### Legal notice
+</details>
 
-- **No bundled third-party binaries:** this repo contains neither yt-dlp nor
-  ffmpeg nor any executables. You fetch them from the official pages and accept
-  their licenses (yt-dlp: [Unlicense](https://github.com/yt-dlp/yt-dlp/blob/master/LICENSE),
-  the zip ships ISC/MIT third-party code; ffmpeg:
-  [LGPL 2.1+ or GPL 2+ depending on the build](https://ffmpeg.org/legal.html)).
-- **No DRM circumvention:** the app bypasses no protection; it downloads what
-  the sources output anyway.
-- **Spotify:** only publicly visible metadata of the embed page is read –
-  no API key, no Spotify account, no audio files from Spotify.
-- **Your responsibility:** downloading audio may fall under YouTube's terms of
-  service and your local copyright law. Check that for your own case – the app
-  is a tool, not a permission.
+---
 
-### License
+## 🐞 Something wrong? Tell us.
 
-MIT – see [LICENSE](LICENSE).
+Captor Sonus grows from what people actually run into. If something crashes, misbehaves or just looks wrong, [open an issue](https://github.com/LordMaster557/Captor-Sonus/issues); German and English are both welcome. The log pane inside the app plus steps to reproduce helps enormously. Feature wishes live in the same place.
+
+## 📄 License
+
+Captor Sonus is open source under the [MIT License](LICENSE): free to use for any purpose, free to redistribute, free to modify. © 2026 Captor Sonus.
+
+<div align="center">
+
+**Captor Sonus v0.1.0 · made with ♥ for people whose music lives on three different shelves**
+
+Part of our desktop audio family — also try [Auris](https://github.com/LordMaster557/Auris), the music player for everything Captor Sonus organizes.
+
+</div>
