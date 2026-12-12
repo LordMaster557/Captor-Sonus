@@ -1,0 +1,1058 @@
+<!doctype html>
+<html lang="de" data-look="klar">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Captor Sonus</title>
+<style>
+  /* Captor Sonus - Auris-Designsprache: dunkles Glas, feine Paneele, ein Akzent. */
+  :root{
+    --accent:#50DCFF;            /* Klar */
+    --panel:rgba(255,255,255,.078);
+    --line:rgba(255,255,255,.125);
+    --muted:rgba(255,255,255,.70);
+    --ink:#062028;
+    --text:rgba(255,255,255,.92);
+    --radius:9px;
+  }
+  html[data-look="tinte"]{
+    --accent:#9A6BFF;            /* Tinte */
+    --panel:rgba(255,255,255,.102);
+    --line:rgba(255,255,255,.18);
+    --muted:rgba(255,255,255,.75);
+    --ink:#140818;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(1100px 600px at 78% -10%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%),
+      radial-gradient(900px 700px at -10% 110%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 55%),
+      linear-gradient(160deg, var(--ink), #05070c 70%);
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  /* Fenster ohne Rahmen: Kopfzeile ist die Zugflaeche (in Tauri: data-tauri-drag-region) */
+  .titelzeile{
+    height:40px;display:flex;align-items:center;gap:10px;
+    padding:0 8px 0 14px;
+    -webkit-app-region:drag;
+  }
+  .marke{display:flex;align-items:center;gap:9px;font-size:13px;letter-spacing:.3px}
+  .tropfen{
+    width:14px;height:14px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);
+    background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 40%,#fff));
+    box-shadow:0 0 12px color-mix(in srgb,var(--accent) 55%,transparent);
+  }
+  .titel{font-weight:600}
+  .titel small{color:var(--muted);font-weight:400;margin-left:8px}
+  .fensterknopfe{margin-left:auto;display:flex;gap:6px;-webkit-app-region:no-drag}
+  .fk{
+    width:34px;height:28px;display:grid;place-items:center;border-radius:6px;
+    color:var(--muted);font-size:13px;cursor:default;
+  }
+  .fk:hover{background:var(--panel);color:var(--text)}
+  .fk.schliessen:hover{background:#c42b1c;color:#fff}
+
+  .koerper{display:flex;height:calc(100% - 40px);gap:14px;padding:0 14px 14px}
+
+  /* Linke Leiste wie das Auris-Nav-Panel */
+  .leiste{
+    width:176px;flex:0 0 176px;display:flex;flex-direction:column;gap:4px;
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    backdrop-filter:blur(24px) saturate(1.2);-webkit-backdrop-filter:blur(24px) saturate(1.2);
+    padding:10px;
+  }
+  .eintrag{
+    display:flex;align-items:center;gap:11px;padding:9px 11px;border-radius:7px;
+    color:var(--muted);font-size:14px;cursor:pointer;border:1px solid transparent;
+  }
+  .eintrag svg{width:18px;height:18px;flex:0 0 18px}
+  .eintrag:hover{background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--text)}
+  .eintrag.aktiv{
+    background:color-mix(in srgb,var(--accent) 16%,transparent);
+    border-color:color-mix(in srgb,var(--accent) 35%,transparent);
+    color:var(--text);
+  }
+  .eintrag.aktiv svg{color:var(--accent)}
+  .leiste-unten{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+  .look-umschalter{display:flex;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:7px;padding:3px;gap:3px}
+  .look-knopf{
+    flex:1;text-align:center;font-size:12px;padding:5px 0;border-radius:5px;cursor:pointer;color:var(--muted);
+  }
+  .look-knopf.aktiv{background:var(--accent);color:#04121a;font-weight:600}
+  html[data-look="tinte"] .look-knopf.aktiv{color:#140818}
+  /* Sprach-Schalter: vier Kwoepfe in derselben Schiene wie der Look-Schalter. */
+  #sprachUmschalter .look-knopf{font-size:11px;padding:5px 1px;white-space:nowrap}
+  .hinweis{font-size:11px;color:var(--muted);text-align:center;line-height:1.4}
+
+  /* Arbeitsbereich */
+  .buehne{
+    flex:1;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    backdrop-filter:blur(24px) saturate(1.2);-webkit-backdrop-filter:blur(24px) saturate(1.2);
+    padding:26px 30px;display:flex;flex-direction:column;gap:14px;overflow:auto;
+  }
+  .buehne h1{font-size:22px;font-weight:600;display:flex;align-items:center;gap:12px}
+  .buehne h1 .strich{width:26px;height:3px;border-radius:2px;background:var(--accent)}
+  .buehne p{color:var(--muted);font-size:14px;line-height:1.6;max-width:60ch}
+  .phase{
+    margin-top:auto;display:flex;gap:10px;flex-wrap:wrap;
+  }
+  .chip{
+    font-size:12px;color:var(--muted);border:1px solid var(--line);
+    padding:5px 11px;border-radius:20px;background:rgba(0,0,0,.18);
+  }
+  .chip.fertig{color:var(--text);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
+  /* Schnellfilter-Chips in der Auswahl-Box (Nicht zu verwechseln mit .chip
+     fuer die Phasen-Leiste unten). */
+  .filtzeile{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
+  .filt{
+    font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:20px;
+    padding:4px 10px;background:rgba(0,0,0,.18);cursor:pointer;
+  }
+  .filt:hover{color:var(--text)}
+  .filt.aktiv{color:#04121a;background:var(--accent);border-color:var(--accent);font-weight:600}
+  .filt.preset{border-color:color-mix(in srgb,var(--accent) 55%,transparent);color:var(--text)}
+  .zeilenlabel{font-size:11px;color:var(--muted);align-self:center;margin-right:2px}
+  html[data-look="tinte"] .filt.aktiv{color:#140818}
+  .verborgen{display:none!important}
+
+  /* Download-Formular (Phase 2) */
+  .formular{display:flex;flex-direction:column;gap:12px;margin-top:6px;max-width:640px}
+  .formular label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}
+  .formular input,.formular select{
+    background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:7px;
+    color:var(--text);font:inherit;font-size:14px;padding:8px 11px;outline:none;
+  }
+  .formular input:focus,.formular select:focus{border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+  .zeile{display:flex;gap:8px}
+  .zeile input{flex:1}
+  .pfeil{text-align:center;color:var(--muted);font-size:12px;margin:-4px 0}
+  button.start{
+    align-self:flex-start;background:var(--accent);color:#04121a;border:none;
+    border-radius:7px;font:inherit;font-size:14px;font-weight:600;padding:9px 18px;cursor:pointer;
+  }
+  html[data-look="tinte"] button.start{color:#140818}
+  button.start:hover{filter:brightness(1.08)}
+  .knopfzeile{display:flex;gap:10px;align-self:flex-start}
+  .log{
+    margin-top:14px;background:rgba(0,0,0,.30);border:1px solid var(--line);border-radius:7px;
+    padding:10px 12px;font-family:Consolas,monospace;font-size:12px;line-height:1.5;
+    color:var(--muted);max-height:180px;overflow:auto;white-space:pre-wrap;
+  }
+  .logstatus{
+    margin-top:14px;background:color-mix(in srgb,var(--accent) 10%,rgba(0,0,0,.30));
+    border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:7px;
+    padding:6px 12px;font-family:Consolas,monospace;font-size:12px;line-height:1.4;
+    color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    display:flex;flex-direction:column;gap:6px;
+  }
+  /* Die Statuszeile ist fortan ein Balken: Textzeile plus Schiene. Der
+     Rohtext von yt-dlp bleibt draussen - hier steht nur das Lesbare. */
+  .balken-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .balken-schiene{
+    height:7px;border-radius:999px;background:rgba(0,0,0,.35);overflow:hidden;
+    border:1px solid color-mix(in srgb,var(--accent) 22%,transparent);
+  }
+  .balken{
+    height:100%;width:0;border-radius:999px;transition:width .3s ease;
+    background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 55%,transparent),var(--accent));
+  }
+  .fertig{color:var(--accent);font-weight:600}
+  .fehler{color:#ff9d7a;font-weight:600}
+  .auswahl-box{
+    margin-top:14px;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:7px;padding:10px 12px;
+  }
+  .auswahl-kopf{display:flex;gap:10px;align-items:center;margin-bottom:8px;flex-wrap:wrap}
+  .auswahl-kopf input{
+    flex:1;min-width:220px;background:rgba(0,0,0,.30);border:1px solid var(--line);border-radius:7px;
+    color:inherit;font:inherit;font-size:13px;padding:7px 10px;
+  }
+  #auswahl-zaehler{font-size:12px;color:var(--accent);font-weight:600;white-space:nowrap}
+  .auswahl-liste{max-height:260px;overflow:auto;display:flex;flex-direction:column;gap:2px}
+  .kand{
+    display:flex;gap:8px;align-items:center;padding:4px 6px;border-radius:6px;cursor:pointer;font-size:13px;
+  }
+  .kand:hover{background:rgba(255,255,255,.05)}
+  .kand input{accent-color:var(--accent);flex-shrink:0}
+  .hinweis{font-size:11px;color:var(--muted);margin:0 0 6px;line-height:1.5}
+  .kand.abgewaehlt{opacity:.45}
+  .kand.abgewaehlt > span{text-decoration:line-through}
+  .warum{color:var(--muted);font-size:11px;white-space:nowrap}
+  /* Sortier-Plan: eine Zeile pro Datei, damit der Umzugsplan lesbar bleibt */
+  .planzeilen{display:flex;flex-direction:column;gap:6px;margin:10px 0;max-height:430px;overflow:auto}
+  .plan{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:baseline;
+        padding:8px 11px;border:1px solid var(--line);border-radius:var(--radius);
+        background:var(--panel)}
+  .plan.bleibt{opacity:.5}
+  .plan .p-titel{font-weight:600;color:var(--text)}
+  .plan .p-datei{grid-column:1;font-size:11px;color:var(--muted);font-family:Consolas,monospace;
+        white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .plan .p-ziel{grid-column:1 / -1;font-size:12px;color:var(--accent);
+        white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .planopt{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+  .planopt label{font-size:12px;color:var(--muted);display:flex;gap:5px;align-items:center}
+  .planopt select{background:var(--ink);color:var(--text);border:1px solid var(--line);
+        border-radius:6px;padding:4px 6px;font-size:12px}
+  .planzaehler{font-size:12px;color:var(--muted);margin:4px 0}
+  /* Spotify-Bereich: das Links-Feld ist ein Mehrzeiler, sonst gilt dieselbe
+     Glas-Sprache wie ueberall. */
+  .formular textarea{background:var(--ink);color:var(--text);border:1px solid var(--line);
+        border-radius:8px;padding:8px 10px;font:inherit;font-size:13px;width:100%;
+        box-sizing:border-box;resize:vertical}
+  /* Bestaetigungs-Dialog: ruhig, mittig, in der App - kein Browser-Kasten oben. */
+  .schleier{
+    position:fixed;inset:0;background:rgba(0,0,0,.45);
+    backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+    display:grid;place-items:center;z-index:50;
+  }
+  .dialog{
+    width:min(430px,86vw);background:var(--panel);border:1px solid var(--line);
+    border-radius:12px;padding:18px 20px 16px;
+    backdrop-filter:blur(24px) saturate(1.2);-webkit-backdrop-filter:blur(24px) saturate(1.2);
+    box-shadow:0 18px 50px rgba(0,0,0,.5);
+  }
+  .dialog h2{font-size:16px;font-weight:600;margin-bottom:8px}
+  .dialog p{font-size:13px;color:var(--muted);line-height:1.55}
+  .dialog .knopfe{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+  .dialog button{
+    border:none;border-radius:7px;font:inherit;font-size:13px;font-weight:600;
+    padding:8px 14px;cursor:pointer;
+  }
+  .dialog button.ja{background:var(--accent);color:#04121a}
+  html[data-look="tinte"] .dialog button.ja{color:#140818}
+  .dialog button.nein{background:transparent;color:var(--muted);border:1px solid var(--line)}
+  .dialog button.nein:hover{color:var(--text)}
+</style>
+</head>
+<body>
+  <div class="titelzeile">
+    <div class="marke">
+      <span class="tropfen"></span>
+      <span class="titel">Captor Sonus <small data-i18n="app_untertitel">Download &amp; Sortieren</small></span>
+    </div>
+    <div class="fensterknopfe">
+      <span class="fk" data-i18n-title="title_min" title="Minimieren">&#8211;</span>
+      <span class="fk" data-i18n-title="title_max" title="Maximieren">&#9633;</span>
+      <span class="fk schliessen" data-i18n-title="title_close" title="Schliessen">&#10005;</span>
+    </div>
+  </div>
+
+  <div class="koerper">
+    <nav class="leiste">
+      <div class="eintrag aktiv" data-bereich="download" onclick="wechsle('download')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
+        <span data-i18n="nav_yt">YT-Download</span>
+      </div>
+      <div class="eintrag" data-bereich="sortieren" onclick="wechsle('sortieren')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>
+        <span data-i18n="nav_sort">Sortieren</span>
+      </div>
+      <div class="eintrag" data-bereich="spotify" onclick="wechsle('spotify')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M7.5 9.5c3-.8 6.2-.5 8.7 1.1"/><path d="M8 12.6c2.5-.6 5-.4 7 .9"/><path d="M8.6 15.5c1.9-.4 3.5-.2 5 .7"/></svg>
+        <span data-i18n="nav_spotify">Spotify</span>
+      </div>
+
+      <div class="leiste-unten">
+        <!-- Sprach-Schalter: waehlt die Oberflaechensprache (DE/EN/ZH/JA) und
+             merkt sie sich im Browser-Speicher der App. -->
+        <div class="look-umschalter" id="sprachUmschalter">
+          <span class="look-knopf" data-sprache="de" onclick="setzeSprache('de')">DE</span>
+          <span class="look-knopf" data-sprache="en" onclick="setzeSprache('en')">EN</span>
+          <span class="look-knopf" data-sprache="zh" onclick="setzeSprache('zh')">中文</span>
+          <span class="look-knopf" data-sprache="ja" onclick="setzeSprache('ja')">日本語</span>
+        </div>
+        <div class="look-umschalter">
+          <span class="look-knopf aktiv" data-look="klar" onclick="look('klar')" data-i18n="look_klar">Klar</span>
+          <span class="look-knopf" data-look="tinte" onclick="look('tinte')" data-i18n="look_tinte">Tinte</span>
+        </div>
+        <div class="hinweis" data-i18n="hinweis_phase">Phase 1 &middot; nur das Aussehen</div>
+      </div>
+    </nav>
+
+    <main class="buehne">
+      <section id="download">
+        <h1><span class="strich"></span><span data-i18n="nav_yt">YT-Download</span></h1>
+        <p data-i18n="dl_intro">Ton von YouTube in hoher Qualitaet. Link einfuegen oder einfach Album-/Kuenstler-Namen eintippen, Zielordner bestaetigen, starten. Der Zielordner wird bei jedem Start neu bestaetigt - nichts ist fest eingebaut.</p>
+        <div class="formular">
+          <label><span data-i18n="dl_label_adresse">Adresse (Link) oder Suchbegriff</span>
+            <input id="url" type="text" data-i18n-placeholder="dl_ph_adresse" placeholder="Link einfuegen ODER z.B. 'Daft Punk - Random Access Memories'">
+          </label>
+          <label><span data-i18n="dl_label_ordner">Zielordner</span>
+            <span class="zeile">
+              <input id="ordner" type="text" data-i18n-placeholder="dl_ph_ordner" placeholder="z.B. G:\Download\YT-Musik">
+              <button class="start" onclick="ordnerAuswaehlen()" data-i18n="btn_ordner">Ordner waehlen</button>
+            </span>
+          </label>
+          <label><span data-i18n="dl_label_qualitaet">Qualitaet</span>
+            <select id="qualitaet">
+              <option value="m4a" data-i18n="opt_q_m4a">Beste Qualitaet (m4a / AAC)</option>
+              <option value="mp3-320" data-i18n="opt_q_mp3320">MP3, 320 kbps</option>
+              <option value="mp3-192" data-i18n="opt_q_mp3192">MP3, 192 kbps</option>
+            </select>
+          </label>
+          <div class="knopfzeile">
+            <button id="pruefKnopf" class="start" onclick="pruefeLink()" data-i18n="btn_pruefen">Pruefen</button>
+            <button id="startKnopf" class="start" onclick="startLaden()" data-i18n="btn_start">Download starten</button>
+          </div>
+        </div>
+        <div id="logstatus" class="logstatus verborgen">
+          <div class="balken-text" id="logstatusText"></div>
+          <div class="balken-schiene"><div class="balken" id="logBalken"></div></div>
+        </div>
+        <pre id="log" class="log"></pre>
+        <div id="auswahl-box" class="auswahl-box verborgen">
+          <div class="auswahl-kopf">
+            <span id="auswahl-zaehler">0 von 0 angekreuzt</span>
+            <input id="ausschluss" type="text" data-i18n-placeholder="ph_ausschluss"
+              placeholder="Automatisch abwaehlen bei (Kommagetrennt), z.B. lyric, live, cover">
+            <button type="button" class="filt" id="alleAb" data-i18n="btn_alle_ab">Alles abwaehlen</button>
+            <button type="button" class="filt" id="alleAn" data-i18n="btn_alle_an">Alles auswaehlen</button>
+          </div>
+          <div class="filtzeile" id="weissZeile">
+            <button type="button" class="filt preset" id="nurMusikKnopf">🎯 Nur Musik-Titel: an</button>
+            <span class="zeilenlabel" data-i18n="label_weiss">Behalten, wenn Titel enthaelt:</span>
+            <!-- Die weissen Chips baut das Skript unten aus MUSIK_MARKEN. -->
+          </div>
+          <div class="filtzeile" id="filtzeile">
+            <span class="zeilenlabel" data-i18n="label_schwarz">Raus bei:</span>
+            <!-- Die schwarzen Chips baut das Skript unten aus RAUSCH_CHIPS. -->
+          </div>
+          <div class="hinweis" data-i18n="hinweis_auswahl">Haken = wird geladen. Oben entscheidet "Nur Musik-Titel": nur Titel
+          mit Musik-Marker bleiben drin. Unten nehmen die Raus-Chips Stoerenden weg, die auch
+          hinter Markern stecken koennen (z.B. "Official Live Video"). Abgewaelte Zeilen werden
+          ausgegraut, durchgestrichen und nennen den Grund; per Hand wieder ankreuzen geht jederzeit.
+          Titel mit # (Hashtag-Shorts) und Titel, die selbst Links sind (Spread-Spam), werden
+          schon beim Pruefen weggelassen. "Alles ab-/auswaehlen"
+          uebernimmt die Kontrolle ueber die aktuelle Liste; ein neues Pruefen beginnt frisch.</div>
+          <div id="auswahl-liste" class="auswahl-liste"></div>
+        </div>
+      </section>
+      <section id="sortieren" class="verborgen">
+        <h1><span class="strich"></span><span data-i18n="nav_sort">Sortieren</span></h1>
+        <p data-i18n="sort_intro">Bring die unsortierten Dateien aus dem Stapel in dein sortiertes Regal (nach Genre, Kuenstler, Album). Erst die Vorschau ansehen, dann einsortieren - und bei Bedarf mit einem Klick zurueckdrehen.</p>
+        <div class="formular">
+          <label><span data-i18n="sort_label_stapel">1. Stapel - die unsortierten Dateien (Quelle)</span>
+            <span class="zeile">
+              <input id="stapel" type="text" data-i18n-placeholder="sort_ph_stapel" placeholder="z.B. D:\Download\YT-Music-Download-Test\Download">
+              <button class="start" onclick="ordnerAuswaehlen('stapel')" data-i18n="btn_waehlen">Waehlen</button>
+            </span>
+          </label>
+          <div class="pfeil" data-i18n="pfeil">&darr; wird einsortiert nach &darr;</div>
+          <label><span data-i18n="sort_label_regal">2. Regal - dein sortiertes Musikregal (Ziel)</span>
+            <span class="zeile">
+              <input id="regal" type="text" data-i18n-placeholder="sort_ph_regal" placeholder="z.B. D:\Download\YT-Music-Download-Test\Sortiert">
+              <button class="start" onclick="ordnerAuswaehlen('regal')" data-i18n="btn_waehlen">Waehlen</button>
+            </span>
+          </label>
+          <div class="planopt">
+            <label><span data-i18n="opt_struktur">Struktur</span>
+              <select id="optStruktur">
+                <option value="genre,kuenstler,album" data-i18n="str_osa">Genre &rsaquo; Kuenstler &rsaquo; Album</option>
+                <option value="genre,kuenstler" data-i18n="str_oka">Genre &rsaquo; Kuenstler</option>
+                <option value="kuenstler,album" data-i18n="str_ka">Kuenstler &rsaquo; Album</option>
+                <option value="kuenstler" data-i18n="str_k">nur Kuenstler</option>
+              </select>
+            </label>
+            <label><span data-i18n="opt_album">Album-Ordner</span>
+              <select id="optAlbum">
+                <option value="ab zwei" data-i18n="alb_abzwei">ab zwei Titel</option>
+                <option value="wenn vorhanden" data-i18n="alb_wenn">wenn vorhanden</option>
+                <option value="immer" data-i18n="alb_immer">immer (Single)</option>
+                <option value="nie" data-i18n="alb_nie">nie</option>
+              </select>
+            </label>
+            <label><input type="checkbox" id="optNetz" checked> <span data-i18n="opt_netz">Im Netz nachfragen</span></label>
+            <label><input type="checkbox" id="optUmbenennen" checked> <span data-i18n="opt_umb">Namen kuerzen</span></label>
+            <label><input type="checkbox" id="optRegalStabil" checked> <span data-i18n="opt_regal">Regal entscheidet</span></label>
+          </div>
+          <div class="hinweis" data-i18n="hinweis_sort">Die Vorschau rechnet den Umzugsplan aus dem Kopf: Genre-Kette
+          Merk-Datei &rarr; Regal &rarr; Netz (iTunes) mit deinen Genre-Karten. Unbekanntes bleibt
+          im Stapel und nennt den Grund. Erst wenn dir der Plan gefaellt, einsortieren - und ein
+          Klick auf Rueckgaengig dreht alles zurueck.</div>
+          <div class="knopfzeile">
+            <button id="vorschauKnopf" class="start" onclick="zeigeVorschau()" data-i18n="btn_vorschau">Vorschau erstellen</button>
+            <button id="einsortierenKnopf" class="start" onclick="sortiereJetzt()" data-i18n="btn_einsortieren">Einsortieren</button>
+            <button id="rueckgaengigKnopf" class="start" onclick="macheRueckgaengig()" data-i18n="btn_rueckgaengig">Rueckgaengig</button>
+          </div>
+          <div class="knopfzeile">
+            <button id="standKnopf" class="start" onclick="zeigeStand()" data-i18n="btn_stand">Stand anzeigen</button>
+            <button id="merkerKnopf" class="start" onclick="zeigeMerker()" data-i18n="btn_merker">Regeln &amp; Merker</button>
+          </div>
+        </div>
+        <div id="planZusammenfassung" class="planzaehler"></div>
+        <div id="planliste" class="planzeilen"></div>
+        <div id="sortstatus" class="logstatus verborgen"></div>
+        <pre id="sortlog" class="log"></pre>
+      </section>
+      <section id="spotify" class="verborgen">
+        <h1><span class="strich"></span><span data-i18n="nav_spotify">Spotify</span></h1>
+        <p data-i18n="sp_intro">Spotify-Links (Track, Album oder Playlist) einfuegen, Aufloesen und die Liste pruefen: Kuenstler, Titel, Album und Laufzeit kommen direkt von Spotify. Der Ton kommt von YouTube - jeder Titel wird ueber die Suche geholt und nach Laufzeit abgeglichen, damit kein Live-Mitschnitt einschleicht. Gespeichert wird als Kuenstler - Titel.m4a mit Spotify-Tags - von dort kann der Sortier-Bereich einsortieren, wie er es mit allem anderen auch tut.</p>
+        <div class="formular">
+          <label><span data-i18n="sp_label_links">Spotify-Links (einer pro Zeile)</span>
+            <textarea id="spLinks" rows="4" data-i18n-placeholder="sp_ph_links" placeholder="https://open.spotify.com/track/...
+https://open.spotify.com/album/..."></textarea>
+          </label>
+          <label><span data-i18n="sp_label_ordner">Zielordner (Stapel)</span>
+            <span class="zeile">
+              <input id="spOrdner" type="text" data-i18n-placeholder="sort_ph_stapel" placeholder="z.B. D:\Download\YT-Music-Download-Test\Download">
+              <button class="start" onclick="ordnerAuswaehlen('spOrdner')" data-i18n="btn_ordner">Ordner waehlen</button>
+            </span>
+          </label>
+          <div class="knopfzeile">
+            <button id="spLoesenKnopf" class="start" onclick="spLoesen()" data-i18n="btn_loesen">Aufloesen</button>
+            <button id="spLadenKnopf" class="start" onclick="spLaden()" data-i18n="btn_start">Download starten</button>
+          </div>
+          <div class="hinweis" data-i18n="hinweis_sp">Keyless, ohne eigenen Spotify-Schluessel: die Embed-Seite traegt
+          Titel, Kuenstler, Album und Laufzeit - fuer die Uebersetzung braucht es mehr nicht.
+          Titel, bei denen YouTube keinen Treffer mit passender Laufzeit kennt, bleiben draussen
+          und melden sich im Log. Was schon im Stapel liegt, wird uebersprungen.</div>
+          <label><span data-i18n="sp_label_pruef_ordner">Album-Ordner fuer den Platten-Check</span>
+            <span class="zeile">
+              <input id="spPruefOrdner" type="text" data-i18n-placeholder="sp_ph_pruef_ordner" placeholder="z.B. D:\Download\YT-Music-Download-Test\Sortiert\OST\...">
+              <button class="start" onclick="spPruefen()" data-i18n="btn_platte_pruefen">Platte pruefen</button>
+            </span>
+          </label>
+        </div>
+        <div id="spZusammenfassung" class="planzaehler"></div>
+        <div id="spBalkenBox" class="logstatus verborgen">
+          <div class="balken-text" id="spBalkenText"></div>
+          <div class="balken-schiene"><div class="balken" id="spBalken"></div></div>
+        </div>
+        <div id="spListe" class="auswahl-liste"></div>
+        <div id="spStatus" class="logstatus verborgen"></div>
+        <pre id="spLog" class="log"></pre>
+      </section>
+
+      <div class="phase">
+        <span class="chip fertig" data-i18n="phase_1">1 &middot; Geruest &amp; Look</span>
+        <span class="chip" data-i18n="phase_2">2 &middot; Download</span>
+        <span class="chip" data-i18n="phase_3">3 &middot; Sortieren</span>
+        <span class="chip" data-i18n="phase_4">4 &middot; Feinschliff</span>
+        <span class="chip" data-i18n="phase_5">5 &middot; Uebergabe</span>
+      </div>
+    </main>
+  </div>
+
+  <!-- Der Bestaetigungs-Dialog fuer Einsortieren / Rueckgaengig: mittig in der
+       App, in derselben Glas-Sprache wie der Rest (User-Wunsch 2026-12-12). -->
+  <div id="schleier" class="schleier verborgen">
+    <div class="dialog" role="dialog" aria-modal="true">
+      <h2 id="dlgTitel"></h2>
+      <p id="dlgText"></p>
+      <div class="knopfe">
+        <button type="button" class="nein" id="dlgNein" data-i18n="dlg_nein">Nein</button>
+        <button type="button" class="ja" id="dlgJa" data-i18n="dlg_ja">Ja</button>
+      </div>
+    </div>
+  </div>
+
+<script src="./tauri.global.js"></script>
+<script src="./sprachen.js"></script>
+<script>
+  function wechsle(b){
+    document.querySelectorAll('.eintrag').forEach(function(e){e.classList.toggle('aktiv', e.dataset.bereich===b);});
+    document.getElementById('download').classList.toggle('verborgen', b!=='download');
+    document.getElementById('sortieren').classList.toggle('verborgen', b!=='sortieren');
+    document.getElementById('spotify').classList.toggle('verborgen', b!=='spotify');
+    if (b==='sortieren') ladeEinstellungen();
+  }
+  function look(l){
+    document.documentElement.dataset.look=l;
+    document.querySelectorAll('.look-knopf').forEach(function(k){k.classList.toggle('aktiv', k.dataset.look===l);});
+  }
+
+  // Phase 2: der echte Downloadueber. Rust startet yt-dlp und meldet den
+  // Fortschritt hierher zurueck; das Fenster bleibt dabei frei bedienbar.
+  async function startLaden(){
+    var url = document.getElementById('url').value;
+    var ordner = document.getElementById('ordner').value;
+    var q = document.getElementById('qualitaet').value;
+    var log = document.getElementById('log');
+    log.textContent = '';
+    // Frischer Lauf, frischer Balken: alter Zaehler und alte Prozent weg.
+    dlDatei = '';
+    document.getElementById('logBalken').style.width = '0';
+    document.getElementById('logstatusText').textContent = '';
+    document.getElementById('logstatus').classList.add('verborgen');
+    // Wenn eine Pruefen-Liste sichtbar ist: nur die angekreuzten Titel laden.
+    var auswahl = null;
+    if (!document.getElementById('auswahl-box').classList.contains('verborgen')) {
+      auswahl = Array.from(document.querySelectorAll('#auswahl-liste input[type=checkbox]:checked'))
+        .map(function(k){ return k.dataset.url; });
+      if (auswahl.length === 0) {
+        log.textContent = t('bitte_kreuzen') + '\n';
+        return;
+      }
+    }
+    if (ordner.trim()) { await window.__TAURI__.core.invoke('speichere_ordner', { ordner: ordner }); }
+    try {
+      var antwort = await window.__TAURI__.core.invoke('laden', { url: url, ordner: ordner, qualitaet: q, auswahl: auswahl });
+      log.textContent = antwort + '\n';
+    } catch (e) {
+      log.textContent = t('fehler_prefix') + e + '\n';
+    }
+  }
+  // Ordner per nativem Dialog waehlen und das Feld fuellen.
+  async function ordnerAuswaehlen(feld){
+    try {
+      var p = await window.__TAURI__.core.invoke('waehle_ordner');
+      if (p) { document.getElementById(feld || 'ordner').value = p; }
+    } catch (e) { /* abgebrochen */ }
+  }
+  // Beim Start den gemerkten Zielordner vorausfuellen.
+  (async function(){
+    try {
+      var o = await window.__TAURI__.core.invoke('gespeicherter_ordner');
+      if (o) {
+        document.getElementById('ordner').value = o;
+        document.getElementById('spOrdner').value = o;
+      }
+      var p = await window.__TAURI__.core.invoke('gespeicherte_sortierpfade');
+      if (p && p.stapel) { document.getElementById('stapel').value = p.stapel; }
+      if (p && p.regal) { document.getElementById('regal').value = p.regal; }
+    } catch (e) { /* noch nichts gemerkt */ }
+  })();
+  // Phase 3 (erster Schliff): Regal und Stapel wirklich auslesen und zaehlen.
+  async function zeigeStand(){
+    var regal = document.getElementById('regal').value;
+    var stapel = document.getElementById('stapel').value;
+    var log = document.getElementById('sortlog');
+    log.textContent = '';
+    try {
+      var antwort = await window.__TAURI__.core.invoke('status', { regal: regal, stapel: stapel });
+      log.textContent = antwort;
+    } catch (e) {
+      log.textContent = t('fehler_prefix') + e + '\n';
+    }
+  }
+  // Phase 3: die echten Regeln und Merker-Dateien lesen und zeigen.
+  async function zeigeMerker(){
+    var log = document.getElementById('sortlog');
+    log.textContent = '';
+    try {
+      var antwort = await window.__TAURI__.core.invoke('merker');
+      log.textContent = antwort;
+    } catch (e) {
+      log.textContent = t('fehler_prefix') + e + '\n';
+    }
+  }
+  // Phase 3: die Einstellungen aus regeln.txt in die Maske holen.
+  async function ladeEinstellungen(){
+    try {
+      var e = await window.__TAURI__.core.invoke('einstellungen');
+      document.getElementById('optStruktur').value = e.struktur;
+      document.getElementById('optAlbum').value = e.album_ebene;
+      document.getElementById('optNetz').checked = !!e.netz;
+      document.getElementById('optUmbenennen').checked = !!e.umbenennen;
+      document.getElementById('optRegalStabil').checked = !!e.regal_stabil;
+    } catch (err) { /* Maske bleibt bei den Defaultwerten */ }
+  }
+  function sammleOpt(){
+    return {
+      struktur: document.getElementById('optStruktur').value,
+      album_ebene: document.getElementById('optAlbum').value,
+      netz: document.getElementById('optNetz').checked,
+      umbenennen: document.getElementById('optUmbenennen').checked,
+      regal_stabil: document.getElementById('optRegalStabil').checked
+    };
+  }
+  function sortStatus(text){
+    var s = document.getElementById('sortstatus');
+    s.textContent = text || '';
+    s.classList.toggle('verborgen', !text);
+  }
+  // Phase 3: die Vorschau als lesbare Liste: jede Datei mit Ziel und Grund.
+  // Verschiebt nichts - das ist bewusst nur der Plan.
+  async function zeigeVorschau(){
+    var regal = document.getElementById('regal').value;
+    var stapel = document.getElementById('stapel').value;
+    var liste = document.getElementById('planliste');
+    var zaehler = document.getElementById('planZusammenfassung');
+    if (stapel.trim() && regal.trim()) {
+      await window.__TAURI__.core.invoke('speichere_sortierpfade', { stapel: stapel, regal: regal });
+    }
+    sortStatus('');
+    document.getElementById('sortlog').textContent = '';
+    sortStatus(t('status_vorschau'));
+    try {
+      var antwort = await window.__TAURI__.core.invoke('vorschau',
+        { regal: regal, stapel: stapel, opt: sammleOpt() });
+      sortStatus('');
+      zaehler.textContent = antwort.zusammenfassung;
+      liste.innerHTML = '';
+      antwort.zeilen.forEach(function(z){
+        var d = document.createElement('div');
+        d.className = 'plan' + (z.bleibt ? ' bleibt' : '');
+        var anzeige = document.createElement('div'); anzeige.className = 'p-titel'; anzeige.textContent = z.anzeige;
+        var w = document.createElement('span'); w.className = 'warum'; w.textContent = z.warum;
+        var f = document.createElement('div'); f.className = 'p-datei'; f.textContent = z.datei;
+        d.appendChild(anzeige); d.appendChild(w); d.appendChild(f);
+        if (z.ziel) {
+          var p = document.createElement('div'); p.className = 'p-ziel';
+          p.textContent = '→ ' + z.ziel;
+          d.appendChild(p);
+        }
+        liste.appendChild(d);
+      });
+      if (!antwort.zeilen.length) {
+        zaehler.textContent = t('stapel_leer');
+      }
+    } catch (e) {
+      sortStatus('');
+      document.getElementById('sortlog').textContent = t('fehler_prefix') + e + '\n';
+    }
+  }
+  // Der Bestaetigungs-Dialog als Promise: mittig, ruhig, in der Glas-Sprache
+  // der App. Escape oder Klick nebenher zaehlen als "Nein".
+  function frage(titel, text, jaLabel, neinLabel){
+    return new Promise(function(entschlossen){
+      var schleier = document.getElementById('schleier');
+      var ja = document.getElementById('dlgJa');
+      var nein = document.getElementById('dlgNein');
+      document.getElementById('dlgTitel').textContent = titel;
+      document.getElementById('dlgText').textContent = text;
+      ja.textContent = jaLabel || t('dlg_ja');
+      nein.textContent = neinLabel || t('dlg_nein');
+      schleier.classList.remove('verborgen');
+      function ende(wert){
+        schleier.classList.add('verborgen');
+        ja.removeEventListener('click', machJa);
+        nein.removeEventListener('click', machNein);
+        document.removeEventListener('keydown', beiEscape, true);
+        entschlossen(wert);
+      }
+      function machJa(){ ende(true); }
+      function machNein(){ ende(false); }
+      function beiEscape(ev){ if (ev.key === 'Escape') { ev.stopPropagation(); ende(false); } }
+      ja.addEventListener('click', machJa);
+      nein.addEventListener('click', machNein);
+      document.addEventListener('keydown', beiEscape, true);
+      schleier.onclick = function(ev){ if (ev.target === schleier) { ende(false); } };
+      ja.focus();
+    });
+  }
+  // Das echte Verschieben: erst fragen, dann handeln.
+  async function sortiereJetzt(){
+    var regal = document.getElementById('regal').value;
+    var stapel = document.getElementById('stapel').value;
+    var okay = await frage(
+      t('dlg_sort_titel'),
+      t('dlg_sort_text'),
+      t('dlg_sort_ja'), t('dlg_sort_nein'));
+    if (!okay) return;
+    if (stapel.trim() && regal.trim()) {
+      await window.__TAURI__.core.invoke('speichere_sortierpfade', { stapel: stapel, regal: regal });
+    }
+    var log = document.getElementById('sortlog');
+    log.textContent = '';
+    sortStatus(t('status_einsortiert'));
+    try {
+      var antwort = await window.__TAURI__.core.invoke('einsortieren',
+        { regal: regal, stapel: stapel, opt: sammleOpt() });
+      sortStatus('');
+      log.textContent = antwort + '\n';
+      zeigeVorschau();
+    } catch (e) {
+      sortStatus('');
+      log.textContent = t('fehler_prefix') + e + '\n';
+    }
+  }
+  async function macheRueckgaengig(){
+    var okay = await frage(
+      t('dlg_undo_titel'),
+      t('dlg_undo_text'),
+      t('dlg_undo_ja'), t('dlg_undo_nein'));
+    if (!okay) return;
+    var log = document.getElementById('sortlog');
+    log.textContent = '';
+    try {
+      var antwort = await window.__TAURI__.core.invoke('rueckgaengig');
+      log.textContent = antwort + '\n';
+      zeigeVorschau();
+    } catch (e) {
+      log.textContent = t('fehler_prefix') + e + '\n';
+    }
+  }
+  // "Pruefen": zeigt vorab die gefundenen Titel, ohne zu laden. Die Liste
+  // kommt als Ankreuz-Liste zurueck (Ereignis "pruefen-ergebnis").
+  async function pruefeLink(){
+    var url = document.getElementById('url').value;
+    var log = document.getElementById('log');
+    log.textContent = '';
+    pruefListeZeigen([]);   // alte Liste aus dem Weg
+    try {
+      await window.__TAURI__.core.invoke('pruefen', { url: url });
+    } catch (e) {
+      log.textContent = t('fehler_prefix') + e + '\n';
+    }
+  }
+  // Die Auswahlliste bauen: eine Zeile pro Kandidat, alle angekreuzt.
+  function pruefListeZeigen(liste){
+    var box = document.getElementById('auswahl-box');
+    var list = document.getElementById('auswahl-liste');
+    list.innerHTML = '';
+    if (!liste || liste.length === 0) { box.classList.add('verborgen'); zaehlerAktualisieren(); return; }
+    liste.forEach(function(k){
+      var zeile = document.createElement('label');
+      zeile.className = 'kand';
+      var kiste = document.createElement('input');
+      kiste.type = 'checkbox';
+      kiste.checked = true;
+      kiste.dataset.url = k.url;
+      kiste.addEventListener('change', function(){
+        // Manuelle Entscheidung zaehlt ab jetzt: Zeile nicht mehr ausgrauen
+        // und beim naechsten Filterdurchlauf nicht neu ankreuzen.
+        zeile.dataset.manuell = '1';
+        zeile.classList.remove('abgewaehlt');
+        var w = zeile.querySelector('.warum');
+        if (w) { w.remove(); }
+        zaehlerAktualisieren();
+      });
+      var text = document.createElement('span');
+      text.textContent = k.titel;
+      zeile.appendChild(kiste);
+      zeile.appendChild(text);
+      list.appendChild(zeile);
+    });
+    box.classList.remove('verborgen');
+    anwendenAusschluss();
+    chipZustaende();
+  }
+  // Ausschluss-Begriffe: Titel, die einen der Begriffe enthalten, werden
+  // automatisch abgewaehlt (per Hand darf man sie wieder ankreuzen).
+  function ausschlussTeile(){
+    return document.getElementById('ausschluss').value.toLowerCase()
+      .split(',').map(function(b){ return b.trim(); }).filter(function(b){ return b; });
+  }
+  function anwendenAusschluss(){
+    var begriffe = ausschlussTeile();
+    // "premium" immer mit dabei: Titel mit "Only with YouTube Premium" lassen
+    // sich nicht laden und werden von vornherein abgewaehlt (per Hand wieder
+    // ankreuzbar, solange das Ausschluss-Feld nicht erneut edited wird).
+    if (begriffe.indexOf('premium') < 0) { begriffe.push('premium'); }
+    document.querySelectorAll('#auswahl-liste .kand').forEach(function(z){
+      var tit = z.querySelector('span').textContent.toLowerCase();
+      var treffer = null;
+      for (var i = 0; i < begriffe.length; i++) {
+        if (tit.indexOf(begriffe[i]) >= 0) { treffer = begriffe[i]; break; }
+      }
+      // Hartnueckige Regel wie "premium": Raute-Titel sind Hashtag-Shorts und
+      // -Clips, quasi immer Muell - auch wenn ein Musik-Marker dabei ist
+      // ("#Music" hat der weisse Marker sonst gern). User-Wunsch 2026-12-12:
+      // "#Lisa und das ganze #-Gedoenose". Per Hand wieder ankreuzbar.
+      if (!treffer && tit.indexOf('#') >= 0) { treffer = '#'; }
+      // Weisse Liste: ohne Musik-Marker fliegt der Titel raus - ausser der
+      // Knopf "Nur Musik-Titel" ist aus.
+      if (!treffer && nurMusikAn) {
+        var hatMarke = weisseBegriffe.some(function(m){ return tit.indexOf(m) >= 0; });
+        if (!hatMarke) { treffer = 'kein Musik-Marker'; }
+      }
+      var warum = z.querySelector('.warum');
+      if (treffer) {
+        // Automatisch abgewaehlt: ausgrauen und den Grund direkt daneben nennen.
+        z.querySelector('input').checked = false;
+        z.classList.add('abgewaehlt');
+        if (!warum) {
+          warum = document.createElement('span');
+          warum.className = 'warum';
+          z.appendChild(warum);
+        }
+        warum.textContent = t('abgewaehlt', { grund: treffer === 'kein Musik-Marker' ? t('grund_kein_mu') : treffer });
+      } else {
+        z.classList.remove('abgewaehlt');
+        if (warum) { warum.remove(); }
+        if (z.dataset.manuell !== '1') { z.querySelector('input').checked = true; }
+      }
+    });
+    zaehlerAktualisieren();
+  }
+  // Zwei Filterrichtungen, die zusammengehören (Gedanke des Users vom
+  // 2026-12-12: eher an Musik anpassen statt Rauschen aufzaehlen):
+  //  - WEISSE Liste (obere Chipzeile): nur behalten, wenn der Titel einen
+  //    dieser Musik-Marker traegt. Bewusst NICHT das bloße "official": das
+  //    steckt auch in "(Official BTS)" und "(Official Trailer)" - deshalb
+  //    "official video" und "official audio" als eigene Marker.
+  //  - SCHWARZE Liste (untere Chipzeile + Ausschluss-Feld): bekannte
+  //    Stoerenden, die auch hinter Musik-Markern stecken koennen, z.B.
+  //    "(Official Live Video)" oder "(Cover) (Official Audio)".
+  var MUSIK_MARKEN = ['official video','official audio','music','musik','ost','mv'];
+  // "teaser" wieder drin, obwohl der User ihn streichen wollte: die echte
+  // LiSA-Liste zeigte "(MV Teaser)" - der weisse Marker "mv" faengt ihn sonst.
+  var RAUSCH_CHIPS = ['live','lyric','visualizer','cover','remix','nightcore','teaser'];
+  var weisseBegriffe = MUSIK_MARKEN.slice();  // aktive Marker-Chips oben
+  var nurMusikAn = true;                      // weisse Liste an/aus
+  function chipZustaende(){
+    var teile = ausschlussTeile();
+    document.querySelectorAll('#filtzeile .filt').forEach(function(c){
+      c.classList.toggle('aktiv', teile.indexOf(c.dataset.begriff) >= 0);
+    });
+    document.querySelectorAll('#weissZeile .filt[data-begriff]').forEach(function(c){
+      c.classList.toggle('aktiv', weisseBegriffe.indexOf(c.dataset.begriff) >= 0);
+    });
+    var knopf = document.getElementById('nurMusikKnopf');
+    knopf.classList.toggle('aktiv', nurMusikAn);
+    knopf.textContent = t('nur_mu', { zustand: t(nurMusikAn ? 'an' : 'aus') });
+  }
+  function chipUmschalten(begriff){
+    var teile = ausschlussTeile();
+    var i = teile.indexOf(begriff);
+    if (i >= 0) { teile.splice(i, 1); } else { teile.push(begriff); }
+    document.getElementById('ausschluss').value = teile.join(', ');
+    anwendenAusschluss();
+    chipZustaende();
+  }
+  function markenUmschalten(begriff){
+    var i = weisseBegriffe.indexOf(begriff);
+    if (i >= 0) { weisseBegriffe.splice(i, 1); } else { weisseBegriffe.push(begriff); }
+    anwendenAusschluss();
+    chipZustaende();
+  }
+  function zaehlerAktualisieren(){
+    var alle = document.querySelectorAll('#auswahl-liste .kand input').length;
+    var an = document.querySelectorAll('#auswahl-liste .kand input:checked').length;
+    document.getElementById('auswahl-zaehler').textContent = t('zaehler_angekreuzt', { an: an, alle: alle });
+  }
+  // Neue Eingabe = alte Liste ist ueberholt -> verschwinden lassen.
+  document.getElementById('url').addEventListener('input', function(){ pruefListeZeigen([]); });
+  document.getElementById('ausschluss').addEventListener('input', function(){ anwendenAusschluss(); chipZustaende(); });
+  // Beide Chipzeilen aus ihren Listen bauen: je eine Quelle fuer Begriffe
+  // und Chips, damit beide nie auseinanderlaufen koennen.
+  MUSIK_MARKEN.forEach(function(begriff){
+    var c = document.createElement('button');
+    c.type = 'button';
+    c.className = 'filt';
+    c.dataset.begriff = begriff;
+    c.textContent = begriff;
+    c.addEventListener('click', function(){ markenUmschalten(begriff); });
+    document.getElementById('weissZeile').appendChild(c);
+  });
+  RAUSCH_CHIPS.forEach(function(begriff){
+    var c = document.createElement('button');
+    c.type = 'button';
+    c.className = 'filt';
+    c.dataset.begriff = begriff;
+    c.textContent = begriff;
+    c.addEventListener('click', function(){ chipUmschalten(begriff); });
+    document.getElementById('filtzeile').appendChild(c);
+  });
+  // Knopf schaltet die weisse Liste komplett an oder aus.
+  document.getElementById('nurMusikKnopf').addEventListener('click', function(){
+    nurMusikAn = !nurMusikAn;
+    anwendenAusschluss();
+    chipZustaende();
+  });
+  // Sammel-Knoepfe: uebernehmen die Kontrolle ueber die aktuelle Liste -
+  // der Auto-Filter (Chips/Feld) haelt danach nicht mehr nach; ein neues
+  // Pruefen beginnt mit frischem Zustand.
+  function alleKand(checked){
+    document.querySelectorAll('#auswahl-liste .kand').forEach(function(z){
+      z.dataset.manuell = '1';
+      z.classList.remove('abgewaehlt');
+      var w = z.querySelector('.warum');
+      if (w) { w.remove(); }
+      z.querySelector('input').checked = checked;
+    });
+    zaehlerAktualisieren();
+  }
+  document.getElementById('alleAb').addEventListener('click', function(){ alleKand(false); });
+  document.getElementById('alleAn').addEventListener('click', function(){ alleKand(true); });
+  // yt-dlp schreibt den Fortschritt mit Wagenrücklauf (\r) in die Datei: ein
+  // ganzer Schwung Prozent-Schübe landet als EINE Zeile im Log und wird im
+  // Browser zur unlesbaren Wurst mit Zeilenumbrüchen (User-Wunsch 2026-12-12:
+  // Log schöner machen). Neu: am \r zerlegen. Reine Fortschritts-Schübe laufen
+  // nur als GEHEFTETE Statuszeile über dem Log mit (der letzte Schubs gewinnt,
+  // eine Zeile, kein Umbruch); alles andere - Destination, ExtractAudio,
+  // ERROR und wer weiß was noch - wandert Zeile für Zeile ins Scroll-Log und
+  // räumt dabei die Statuszeile ab, damit keine veraltete Prozentzahl
+  // zurückbleibt.
+  function istFortschritt(s){
+    return s.indexOf('[download]') === 0 && s.indexOf('Destination:') < 0
+      && (s.indexOf('%') >= 0 || s.indexOf('ETA') >= 0);
+  }
+  // Aus einem yt-dlp-Pfad nur den Dateinamen zeigen, ohne Format-Suffix
+  // ("Titel.f140.m4a" wird zu "Titel.m4a"): der Balkenzaehler soll den
+  // Titel nennen, nicht die yt-dlp-Interna des Streams.
+  var dlDatei = '';
+  function saubererName(pfad){
+    var name = pfad.split(/[\\/]/).pop() || pfad;
+    return name.replace(/\.f\d+\.(?=[A-Za-z0-9]+)$/, '.');
+  }
+  function logHinzu(text){
+    var log = document.getElementById('log');
+    var status = document.getElementById('logstatus');
+    var stuecke = text.split('\r');
+    var forts = null;
+    for (var i = 0; i < stuecke.length; i++) {
+      var s = stuecke[i].replace(/\s+$/, '');
+      if (!s) { continue; }
+      if (istFortschritt(s)) { forts = s; continue; }
+      var teile = s.split('Destination: ');
+      if (teile.length > 1) { dlDatei = saubererName(teile[1]); }
+      log.textContent += s + '\n';
+      status.classList.add('verborgen');
+    }
+    if (forts) {
+      // Der Balken uebersetzt den Rohtext: Prozentsatz aus der Zeile holen,
+      // Dateinamen aus der letzten Destination-Zeile dazuhaengen.
+      var m = forts.match(/(\d+(?:\.\d+)?)\s*%/);
+      status.classList.remove('verborgen');
+      if (m) {
+        document.getElementById('logstatusText').textContent =
+          (dlDatei ? dlDatei + ' · ' : '') + m[1] + ' %';
+        document.getElementById('logBalken').style.width = Math.min(100, parseFloat(m[1])) + '%';
+      } else {
+        document.getElementById('logstatusText').textContent = forts;
+      }
+    }
+    log.scrollTop = log.scrollHeight;
+  }
+  // Spotify-Bereich: Links aufloessen -> Ankreuz-Liste -> laden. Die Liste
+  // traegt die Titel als Objekte mit (spTitel), die Haken nur den Index.
+  var spTitel = [];
+  function spZeit(sek){
+    var m = Math.floor(sek / 60), s = sek % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  async function spLoesen(){
+    var links = document.getElementById('spLinks').value;
+    var status = document.getElementById('spStatus');
+    var liste = document.getElementById('spListe');
+    var zaehler = document.getElementById('spZusammenfassung');
+    liste.innerHTML = '';
+    spTitel = [];
+    zaehler.textContent = '';
+    document.getElementById('spLog').textContent = '';
+    status.textContent = t('status_loese');
+    status.classList.remove('verborgen');
+    try {
+      var ergebnis = await window.__TAURI__.core.invoke('spotify_loesen', { links: links });
+      status.classList.add('verborgen');
+      spTitel = ergebnis.titel;
+      ergebnis.titel.forEach(function(titel, i){
+        var zeile = document.createElement('label');
+        zeile.className = 'kand';
+        var kiste = document.createElement('input');
+        kiste.type = 'checkbox';
+        kiste.checked = true;
+        kiste.dataset.i = i;
+        var text = document.createElement('span');
+        text.textContent = titel.kuenstler + ' - ' + titel.titel + '  (' + spZeit(titel.dauer_sek) + ')'
+          + (titel.album ? '  · ' + titel.album : '');
+        zeile.appendChild(kiste);
+        zeile.appendChild(text);
+        liste.appendChild(zeile);
+      });
+      zaehler.textContent = t('sp_gefunden', { n: ergebnis.titel.length })
+        + (ergebnis.fehler.length ? ' ' + t('sp_fehler', { n: ergebnis.fehler.length }) : '');
+      if (ergebnis.fehler.length) {
+        document.getElementById('spLog').textContent = ergebnis.fehler.join('\n') + '\n';
+      }
+    } catch (e) {
+      status.classList.add('verborgen');
+      document.getElementById('spLog').textContent = t('fehler_prefix') + e + '\n';
+    }
+  }
+  async function spLaden(){
+    var log = document.getElementById('spLog');
+    // Frischer Umzug, frischer Balken.
+    document.getElementById('spBalkenBox').classList.add('verborgen');
+    document.getElementById('spBalken').style.width = '0';
+    document.getElementById('spBalkenText').textContent = '';
+    var gewaehlt = Array.from(document.querySelectorAll('#spListe input[type=checkbox]:checked'))
+      .map(function(k){ return spTitel[k.dataset.i]; })
+      .filter(Boolean);
+    if (!gewaehlt.length) {
+      log.textContent = t('bitte_loesen') + '\n';
+      return;
+    }
+    var ordner = document.getElementById('spOrdner').value.trim();
+    if (!ordner) {
+      log.textContent = t('bitte_ordner') + '\n';
+      return;
+    }
+    try {
+      var antwort = await window.__TAURI__.core.invoke('spotify_laden', { titel: gewaehlt, ordner: ordner });
+      await window.__TAURI__.core.invoke('speichere_ordner', { ordner: ordner });
+      log.textContent += antwort + '\n';
+    } catch (e) {
+      log.textContent = t('fehler_prefix') + e + '\n';
+    }
+  }
+  // Platten-Check: die angrenzende Spotify-Liste gegen die Tondateien im
+  // Ordner pruefen. Der Ordner faellt auf das Zielordner-Feld zurueck.
+  async function spPruefen(){
+    var log = document.getElementById('spLog');
+    var status = document.getElementById('spStatus');
+    var ordner = document.getElementById('spPruefOrdner').value.trim()
+      || document.getElementById('spOrdner').value.trim();
+    if (!ordner) { log.textContent = t('bitte_ordner') + '\n'; return; }
+    var gewaehlt = Array.from(document.querySelectorAll('#spListe input[type=checkbox]:checked'))
+      .map(function(k){ return spTitel[k.dataset.i]; })
+      .filter(Boolean);
+    if (!gewaehlt.length) { log.textContent = t('bitte_loesen') + '\n'; return; }
+    status.textContent = t('sp_pruefe_laeuft');
+    status.classList.remove('verborgen');
+    try {
+      var bericht = await window.__TAURI__.core.invoke('pruefe_platte', { ordner: ordner, erwartet: gewaehlt });
+      status.classList.add('verborgen');
+      log.textContent = bericht.probleme.map(function(p){ return '! ' + p; }).join('\n');
+      document.getElementById('spZusammenfassung').textContent =
+        t('pruefe_zusammenfassung', { gut: bericht.gut, alle: bericht.alle });
+    } catch (e) {
+      status.classList.add('verborgen');
+      log.textContent = t('fehler_prefix') + e + '\n';
+    }
+  }
+  if (window.__TAURI__ && window.__TAURI__.event) {
+    window.__TAURI__.event.listen('download-log', function(ev){ logHinzu(String(ev.payload)); });
+    window.__TAURI__.event.listen('download-fertig', function(ev){
+      var log = document.getElementById('log');
+      // Das Häkchen gehoert nur den echten Erfolgsmeldungen; Code-Meldungen
+      // bekommen ein Rauteile in Warnfarbe (vorher stand ✓ vor alles).
+      var ok = /^(Fertig|Prüfung beendet)/.test(ev.payload);
+      log.innerHTML += '<span class="' + (ok ? 'fertig' : 'fehler') + '">' + (ok ? '✓ ' : '! ') + ev.payload + '</span>\n';
+      log.scrollTop = log.scrollHeight;
+      if (ok) { document.getElementById('logBalken').style.width = '100%'; }
+    });
+    window.__TAURI__.event.listen('pruefen-ergebnis', function(ev){
+      pruefListeZeigen(ev.payload || []);
+    });
+    // Spotify-Umzug: jede Zeile wandert in das Log des Spotify-Bereichs,
+    // die letzte auch in die Statuszeile; am Ende das Urteil in Farbe.
+    window.__TAURI__.event.listen('sp-log', function(ev){
+      var log = document.getElementById('spLog');
+      log.textContent += String(ev.payload) + '\n';
+      log.scrollTop = log.scrollHeight;
+      var status = document.getElementById('spStatus');
+      status.textContent = String(ev.payload);
+      status.classList.remove('verborgen');
+      // Zeilen im Format "(3/12) Kuenstler - Titel" treiben den Balken:
+      // Titel zaehlen, nicht Prozent - hier steht der Lauf titelweise an.
+      var m = String(ev.payload).match(/^\((\d+)\/(\d+)\)/);
+      if (m) {
+        document.getElementById('spBalkenBox').classList.remove('verborgen');
+        document.getElementById('spBalkenText').textContent = String(ev.payload);
+        document.getElementById('spBalken').style.width =
+          Math.round(100 * Number(m[1]) / Number(m[2])) + '%';
+      }
+    });
+    window.__TAURI__.event.listen('sp-fertig', function(ev){
+      var log = document.getElementById('spLog');
+      var ok = /^Fertig/.test(ev.payload);
+      log.innerHTML += '<span class="' + (ok ? 'fertig' : 'fehler') + '">'
+        + (ok ? '✓ ' : '! ') + ev.payload + '</span>\n';
+      log.scrollTop = log.scrollHeight;
+      document.getElementById('spStatus').textContent = String(ev.payload);
+      if (ok) { document.getElementById('spBalken').style.width = '100%'; }
+    });
+  }
+  // Sprach-Umstieg: dynamische Bausteine (Zaehler, Chips, Knopf-Text) nachziehn,
+  // damit auch sie in der gewaehlten Sprache stehen; dann alles uebersetzen.
+  window.i18nNachZug = function(){ chipZustaende(); zaehlerAktualisieren(); };
+  applyI18n();
+</script>
+</body>
+</html>

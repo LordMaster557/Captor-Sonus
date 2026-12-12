@@ -1,0 +1,24 @@
+[package]
+name = "captor-sonus"
+version = "0.1.0"
+edition = "2021"
+description = "Captor Sonus - YouTube-Ton laden und Musik einsortieren, in einem Fenster"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+rfd = "0.15"
+# Kleine HTTP-Klien, fuer die Genre-Nachfrage bei iTunes (ohne Schluessel).
+ureq = "2"
+
+# Kleine, portable Datei: optimiert auf Groesse, wie bei den anderen Programmen.
+[profile.release]
+opt-level = "s"
+lto = true
+strip = true
+panic = "abort"
+codegen-units = 1

@@ -1,0 +1,16 @@
+# Build-Ergebnisse und Maschinendaten bleiben aus dem Repo
+/target/
+/gen/
+
+# Werkzeuge (yt-dlp, ffmpeg, ffprobe) sind Fremd-Binaries: jede/r bringt
+# seine eigene Kopie von den offiziellen Seiten mit, das Repo bleibt binär-frei.
+/tools/
+*.exe
+
+# Laufzeit-Cache (Netz-Antworten der Genre-Suche) - wird bei Bedarf neu erzeugt
+/daten/lied-richtungen.txt
+
+# alte Bau-Logs (die Chronik lebt in FORTSCHRITT-Captor-Sonus.txt)
+*.log
+build-log.txt
+build-release-log.txt
