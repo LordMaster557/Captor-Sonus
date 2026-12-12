@@ -613,3 +613,16 @@ Suchbegriffe; bei echten Links/Playlists wird die komplette Trackliste gezeigt.
   (seine Credentials, sein Repo).
   Tests 18/18 gruen nach den Code-Änderungen, Release neu
   gebaut (~17:37), App laeuft als PID 26076.
+- ~17:44 Uhr - Fenster-Wunsch: Nav-Tausch und Phasen-Chips
+  raus:
+  Die Sideleiste zeigt jetzt YT-Download, Spotify, Sortieren
+  (Spotify vor Sortieren - so liest sich der Flow: erst Musik
+  holen, dann einsortieren). Die Phasen-Chips-Leiste unten im
+  Hauptbereich und der Phasen-Hinweis "Phase 1 · nur das
+  Aussehen" in der Sideleiste sind komplett entfernt samt CSS
+  (.phase, .chip) und den sechs Schluesseln phase_1..5 plus
+  hinweis_phase in allen vier Woerterbuechern (90/90 Keys,
+  nichts tot). Click-Test im Preview: Spotify und Sortieren
+  schalten weiter korrekt. Release neu gebaut (~17:42), App
+  laeuft als PID 34920. Commit c614a72.
+  Als naechstes: User-Tests inkl. Screenshots, dann Release.
