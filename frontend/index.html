@@ -23,6 +23,25 @@
     --ink:#140818;
   }
   *{box-sizing:border-box;margin:0;padding:0}
+  /* Scrollbalken im Haus Stil: schmale Schiene, halbtransparenter runder
+     Daumen, Akzent bei Hover und Active. Die hellen Default-Balken aus dem
+     System haben mit dem Glas-Design nichts zu tun (User-Wunsch 2026-12-12). */
+  *{scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.28) transparent}
+  ::-webkit-scrollbar{width:10px;height:10px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{
+    background:rgba(255,255,255,.16);border-radius:999px;
+    border:2px solid transparent;background-clip:padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover{
+    background:rgba(255,255,255,.30);border:2px solid transparent;
+    background-clip:padding-box;
+  }
+  ::-webkit-scrollbar-thumb:active{
+    background:color-mix(in srgb,var(--accent) 55%,transparent);
+    border:2px solid transparent;background-clip:padding-box;
+  }
+  ::-webkit-scrollbar-corner{background:transparent}
   html,body{height:100%}
   body{
     font-family:"Segoe UI Variable","Segoe UI",system-ui,sans-serif;
@@ -151,6 +170,19 @@
     height:100%;width:0;border-radius:999px;transition:width .3s ease;
     background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 55%,transparent),var(--accent));
   }
+  /* Werkzeuge-Maske: eine Karte je Werkzeug mit Version, Pfad und - bei
+     ffmpeg/ffprobe - dem Hinweis auf die offiziellen Bezugsquellen. */
+  .wt-liste{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+  .wt-zeile{
+    background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:7px;
+    padding:8px 12px;display:flex;flex-direction:column;gap:4px;
+  }
+  .wt-kopf{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+  .wt-name{font-weight:600;color:var(--text)}
+  .wt-version{font-family:Consolas,monospace;font-size:12px;color:var(--accent)}
+  .wt-fehlt{color:#ff9d7a;font-size:12px}
+  .wt-hinweis{font-size:12px;color:var(--muted)}
+  .wt-link{font-family:Consolas,monospace;font-size:12px;color:var(--muted);user-select:text}
   .fertig{color:var(--accent);font-weight:600}
   .fehler{color:#ff9d7a;font-weight:600}
   .auswahl-box{
@@ -244,6 +276,10 @@
       <div class="eintrag" data-bereich="sortieren" onclick="wechsle('sortieren')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>
         <span data-i18n="nav_sort">Sortieren</span>
+      </div>
+      <div class="eintrag" data-bereich="werkzeuge" onclick="wechsle('werkzeuge')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        <span data-i18n="nav_werkzeuge">Werkzeuge</span>
       </div>
 
       <div class="leiste-unten">
@@ -416,6 +452,17 @@ https://open.spotify.com/album/..."></textarea>
         <pre id="spLog" class="log"></pre>
       </section>
 
+      <section id="werkzeuge" class="verborgen">
+        <h1><span class="strich"></span><span data-i18n="nav_werkzeuge">Werkzeuge</span></h1>
+        <p data-i18n="wt_intro">Zeigt die Staende der Werkzeuge neben der App und prueft yt-dlp gegen die neueste GitHub-Version.</p>
+        <div class="knopfzeile">
+          <button id="wtPruefKnopf" class="start" onclick="werkzeugePruefen()" data-i18n="btn_wt_pruefen">Pruefen</button>
+          <button id="wtUpdateKnopf" class="start verborgen" onclick="werkzeugeAktualisieren()" data-i18n="btn_wt_update">Aktualisieren</button>
+        </div>
+        <div id="wtListe" class="wt-liste"></div>
+        <div id="wtStatus" class="logstatus verborgen"></div>
+      </section>
+
     </main>
   </div>
 
@@ -440,6 +487,7 @@ https://open.spotify.com/album/..."></textarea>
     document.getElementById('download').classList.toggle('verborgen', b!=='download');
     document.getElementById('sortieren').classList.toggle('verborgen', b!=='sortieren');
     document.getElementById('spotify').classList.toggle('verborgen', b!=='spotify');
+    document.getElementById('werkzeuge').classList.toggle('verborgen', b!=='werkzeuge');
     if (b==='sortieren') ladeEinstellungen();
   }
   function look(l){
@@ -989,6 +1037,86 @@ https://open.spotify.com/album/..."></textarea>
       log.textContent = t('fehler_prefix') + e + '\n';
     }
   }
+  // Werkzeuge-Bereich: lokale Staende plus GitHub-Check fuer yt-dlp; das
+  // Update laeuft ueber yt-dlps eigenes -U. Der letzte Stand bleibt
+  // gespeichert, damit ein Sprach-Umstieg die Karten neu zeichnen kann.
+  var wtLetzter = null;
+  function werkzeugeZeigen(zustand){
+    wtLetzter = zustand;
+    var liste = document.getElementById('wtListe');
+    liste.innerHTML = '';
+    zustand.zeilen.forEach(function(z){
+      var zeile = document.createElement('div');
+      zeile.className = 'wt-zeile';
+      var kopf = document.createElement('div');
+      kopf.className = 'wt-kopf';
+      var name = document.createElement('span');
+      name.className = 'wt-name';
+      name.textContent = z.name;
+      kopf.appendChild(name);
+      if (!z.version) {
+        var fehlt = document.createElement('span');
+        fehlt.className = 'wt-fehlt';
+        fehlt.textContent = t('wt_fehlt');
+        kopf.appendChild(fehlt);
+      } else {
+        var version = document.createElement('span');
+        version.className = 'wt-version';
+        version.textContent = z.version;
+        kopf.appendChild(version);
+        if (z.name === 'yt-dlp.exe' && zustand.yt_dlp_update) {
+          var neu = document.createElement('span');
+          neu.className = 'wt-version';
+          neu.textContent = t('wt_neu', { v: zustand.yt_dlp_neu });
+          kopf.appendChild(neu);
+        }
+      }
+      zeile.appendChild(kopf);
+      if (z.pfad) {
+        var pfad = document.createElement('span');
+        pfad.className = 'wt-hinweis';
+        pfad.textContent = z.pfad;
+        zeile.appendChild(pfad);
+      }
+      if (z.name === 'ffmpeg.exe' || z.name === 'ffprobe.exe') {
+        var hinweis = document.createElement('span');
+        hinweis.className = 'wt-hinweis';
+        hinweis.textContent = t('wt_ffmpeg_hinweis') + ' ';
+        var link = document.createElement('span');
+        link.className = 'wt-link';
+        link.textContent = 'https://ffmpeg.org/download.html';
+        hinweis.appendChild(link);
+        zeile.appendChild(hinweis);
+      }
+      liste.appendChild(zeile);
+    });
+    document.getElementById('wtUpdateKnopf').classList.toggle('verborgen', !zustand.yt_dlp_update);
+  }
+  async function werkzeugePruefen(){
+    var status = document.getElementById('wtStatus');
+    status.textContent = t('wt_laueft');
+    status.classList.remove('verborgen');
+    try {
+      var zustand = await window.__TAURI__.core.invoke('werkzeuge_status');
+      werkzeugeZeigen(zustand);
+      status.classList.add('verborgen');
+    } catch (e) {
+      status.textContent = t('fehler_prefix') + e;
+    }
+  }
+  async function werkzeugeAktualisieren(){
+    var status = document.getElementById('wtStatus');
+    status.textContent = t('wt_update_laueft');
+    status.classList.remove('verborgen');
+    try {
+      var meldung = await window.__TAURI__.core.invoke('werkzeuge_aktualisieren');
+      await werkzeugePruefen();
+      status.textContent = meldung;
+      status.classList.remove('verborgen');
+    } catch (e) {
+      status.textContent = t('fehler_prefix') + e;
+    }
+  }
   if (window.__TAURI__ && window.__TAURI__.event) {
     window.__TAURI__.event.listen('download-log', function(ev){ logHinzu(String(ev.payload)); });
     window.__TAURI__.event.listen('download-fertig', function(ev){
@@ -1034,7 +1162,11 @@ https://open.spotify.com/album/..."></textarea>
   }
   // Sprach-Umstieg: dynamische Bausteine (Zaehler, Chips, Knopf-Text) nachziehn,
   // damit auch sie in der gewaehlten Sprache stehen; dann alles uebersetzen.
-  window.i18nNachZug = function(){ chipZustaende(); zaehlerAktualisieren(); };
+  window.i18nNachZug = function(){
+    chipZustaende();
+    zaehlerAktualisieren();
+    if (wtLetzter) { werkzeugeZeigen(wtLetzter); }
+  };
   applyI18n();
 </script>
 </body>
