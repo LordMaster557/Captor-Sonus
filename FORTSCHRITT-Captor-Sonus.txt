@@ -703,3 +703,30 @@ Suchbegriffe; bei echten Links/Playlists wird die komplette Trackliste gezeigt.
   Payload, und usize muss als u32 uebersetzt werden.
   Tests 18/18 gruen, Release gebaut (~18:52), App laeuft als
   PID 22072. Commit d33f392.
+- ~19:10 Uhr - Oeffentlicher Auftritt fertig ausgearbeitet:
+  Nach gemeinsamer Vorschau (GitHub-Dark-Rendering der README
+  ueber marked, Screenshots als Data-URI, Datei
+  JMusic\_vorschau-readme.html) Freigabe des Users.
+  README.md (Landing EN) und README.de.md in der Design-Sprache
+  der Auris-READMEs: zentrierter Kopf mit Badges und Sprach-
+  Zeile, Why-Erzaehlung, Screenshot-Paare, zweispaltige
+  Feature-Tabelle, Install mit eigenen Werkzeug-Kopien,
+  Fair-Use-Disclaimer (kein DRM-Knacken, nur oeffentliche
+  Metadaten), Entwickler-Klappsection, MIT. 11 Screenshots
+  aus dem Release-Ordner nach screenshots/ uebernommen.
+  Commit 02757df.
+  Gegen-Verweis in Auris_repo: alle vier README-Fuessse
+  (EN/DE/ZH/JA) verweisen jetzt auf Captor Sonus; Commit
+  6cce55b dort (Push liegt beim User).
+  Tag v0.1.0 gesetzt. Pakete in D:\Download\GitHub-Release\
+  Captor Sonus - Build + Portable:
+  Captor-Sonus_v0.1.0_portable.zip (2.0 MB: exe, daten\ ohne
+  Cache, READMEs, LICENSE) und
+  Captor-Sonus_v0.1.0_Source-Code.zip (3.3 MB, git archive
+  v0.1.0). Dazu RELEASE-NOTES_v0.1.0.md (EN + DE) mit
+  Highlights, Install, Fair-Use und den bekannten Hinweisen
+  (deutsche Logzeilen, Black-Screen nach Absturz: kurz warten
+  und neu starten).
+  Offene User-Schritte: GitHub-Repo LordMaster557/Captor-
+  Sonus anlegen, main + Tag pushen, Release v0.1.0 mit den
+  beiden Zips und den Notes anlegen; Auris-Commit pushen.
