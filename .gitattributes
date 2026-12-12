@@ -1,0 +1,4 @@
+# Zeilenenden normalisieren: im Repo LF, im Arbeitsverzeichnis je nach
+# System. Das verhindert die CRLF-Warnungen beim Setzen und Prüfen und
+# hält Checkouts plattformübergreifend gleich.
+* text=auto
