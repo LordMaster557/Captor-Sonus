@@ -663,3 +663,21 @@ Suchbegriffe; bei echten Links/Playlists wird die komplette Trackliste gezeigt.
   App laeuft als PID 30260. Commit 9d4c6ac.
   Der Rest des Backend-Loalisierungsschritts (Umzugs-Meldungen,
   Rueckgaengig, Fehler-Keys) bleibt fuer spaeter notiert.
+- ~18:24 Uhr - Die Wahrheit hinter den Screenshots: zwei
+  ueberlagerte Frontend-Fehler:
+  (1) sprachen.js las beim Start SPRACHEN[gemerkte] statt
+  SPRACHEN[gemerkt]: die gemerkte Sprache wurde nie restored,
+  die App startete immer im Deutsch.
+  (2) Der Sortier-Plan wurde nur beim Vorschau-Klick gezeichnet;
+  ein spaterer Sprach-Umstieg uebersetzte bloss die Chrome, die
+  Gruend-Pills und die Zusammenfassung blieben in der alten
+  Sprache stehen - exakt das Bild aus den Screenshots (JA-Chrome
+  mit deutschen Pills).
+  Fix: Plan in sortLetzte gemerkt, sortPlanZeigen(zeilen)
+  zeichnet ihn neu (aufgerufen vom Vorschau-Handler und aus
+  i18nNachZug bei Sprach-Umstieg); Tippfehler korrigiert.
+  Node-Test: gespeichert ja -> Start in ja; Pills und
+  Zusammenfassung in en/ja gruen. Release gebaut (~18:23),
+  App laeuft als PID 30844. Commit 07b777d.
+  Lehre fuer spaeter: Jede dynamische Liste, die t() nutzt, muss
+  bei Sprach-Umstieg ueber i18nNachZug neu gezeichnet werden.
