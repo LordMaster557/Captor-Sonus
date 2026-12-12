@@ -392,12 +392,21 @@ fn lade_einzeln(
 /// Der Download-Lauf: arbeitet die angekreuzten Titel der Reihe nach im
 /// Hintergrund ab; das Fenster bleibt frei, Meldungen kommen als
 /// "sp-log"/"sp-fertig" zurueck.
+/// Das Urteil eines Umzugs als Daten: ok, wie viele geladen sind, und wer
+/// sich beschwert hat - uebersetzt wird das im Fenster.
+#[derive(serde::Serialize, Clone)]
+pub struct SpFertig {
+    pub ok: bool,
+    pub geladen: u32,
+    pub fehler: Vec<String>,
+}
+
 #[tauri::command]
 pub fn spotify_laden(
     app: tauri::AppHandle,
     titel: Vec<SpotifyTitel>,
     ordner: String,
-) -> Result<String, String> {
+) -> Result<u32, String> {
     if titel.is_empty() {
         return Err("Bitte erst auflösen und mindestens einen Titel ankreuzen.".into());
     }
@@ -432,18 +441,17 @@ pub fn spotify_laden(
                 Err(e) => klagen.push(format!("{} - {}: {e}", t.kuenstler, t.titel)),
             }
         }
-        let meldung = if klagen.is_empty() {
-            format!("Fertig: {geladen} Titel von Spotify übersetzt und geladen.")
-        } else {
-            format!(
-                "Fertig: {geladen} geladen, {} schlugen fehl: {}",
-                klagen.len(),
-                klagen.join(" | ")
-            )
+        // Das Urteil reist als Daten, nicht als deutscher Fliesstext: das
+        // Fenster baut den Satz in seiner Sprache. Der alte Ankerteil im
+        // Frontend (/^Fertig/) faellt weg - ok ist jetzt ein echtes Feld.
+        let bericht = SpFertig {
+            ok: klagen.is_empty(),
+            geladen: geladen as u32,
+            fehler: klagen,
         };
-        let _ = app.emit("sp-fertig", meldung);
+        let _ = app.emit("sp-fertig", bericht);
     });
-    Ok(format!("Spotify-Umzug gestartet ({anzahl} Titel)."))
+    Ok(anzahl as u32)
 }
 
 #[cfg(test)]

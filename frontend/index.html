@@ -1025,7 +1025,9 @@ https://open.spotify.com/album/..."></textarea>
     try {
       var antwort = await window.__TAURI__.core.invoke('spotify_laden', { titel: gewaehlt, ordner: ordner });
       await window.__TAURI__.core.invoke('speichere_ordner', { ordner: ordner });
-      log.textContent += antwort + '\n';
+      // Der Start-Rueckweg kommt als Zahl zurueck; den Satz baut die
+      // Oberflaeche in ihrer Sprache.
+      log.textContent += t('sp_umzug_gestartet', { n: antwort }) + '\n';
     } catch (e) {
       log.textContent = t('fehler_prefix') + e + '\n';
     }
@@ -1170,11 +1172,21 @@ https://open.spotify.com/album/..."></textarea>
     });
     window.__TAURI__.event.listen('sp-fertig', function(ev){
       var log = document.getElementById('spLog');
-      var ok = /^Fertig/.test(ev.payload);
+      // Das Urteil kommt als Daten ({ok, geladen, fehler}); den Satz und
+      // das Haken/Zirkel-Zeichen baut die Oberflaeche in ihrer Sprache.
+      var p = ev.payload || {};
+      var ok = !!p.ok;
+      var text = ok
+        ? t('sp_fertig_ok', { n: p.geladen })
+        : t('sp_fertig_mix', {
+            geladen: p.geladen,
+            fehl: (p.fehler || []).length,
+            listen: (p.fehler || []).join(' | ')
+          });
       log.innerHTML += '<span class="' + (ok ? 'fertig' : 'fehler') + '">'
-        + (ok ? '✓ ' : '! ') + ev.payload + '</span>\n';
+        + (ok ? '✓ ' : '! ') + text + '</span>\n';
       log.scrollTop = log.scrollHeight;
-      document.getElementById('spStatus').textContent = String(ev.payload);
+      document.getElementById('spStatus').textContent = text;
       if (ok) { document.getElementById('spBalken').style.width = '100%'; }
     });
   }

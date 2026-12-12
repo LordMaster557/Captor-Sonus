@@ -31,6 +31,9 @@ var SPRACHEN = {
     sort_herkunft_netz_karte: 'Genre {g} aus dem Netz (iTunes + Genre-Karte)',
     sort_herkunft_netz_neu: 'Genre {g} aus dem Netz (iTunes, Karte fehlt)',
     sort_zusammenfassung: '{alle} Dateien im Stapel - {um} ziehen um, {blieben} bleiben.',
+    sp_umzug_gestartet: 'Spotify-Umzug gestartet ({n} Titel).',
+    sp_fertig_ok: 'Fertig: {n} Titel von Spotify übersetzt und geladen.',
+    sp_fertig_mix: 'Fertig: {geladen} geladen, {fehl} schlugen fehl: {listen}',
 
     dl_intro: 'Ton von YouTube in hoher Qualität. Link einfügen oder einfach Album-/Künstler-Namen eintippen, Zielordner bestätigen, starten. Der Zielordner wird bei jedem Start neu bestätigt - nichts ist fest eingebaut.',
     dl_label_adresse: 'Adresse (Link) oder Suchbegriff',
@@ -142,6 +145,9 @@ var SPRACHEN = {
     sort_herkunft_netz_karte: 'Genre {g} from the web (iTunes + genre card)',
     sort_herkunft_netz_neu: 'Genre {g} from the web (iTunes, card missing)',
     sort_zusammenfassung: '{alle} files in the pile - {um} move, {blieben} stay.',
+    sp_umzug_gestartet: 'Spotify run started ({n} titles).',
+    sp_fertig_ok: 'Done: {n} titles translated from Spotify and loaded.',
+    sp_fertig_mix: 'Done: {geladen} loaded, {fehl} failed: {listen}',
 
     dl_intro: 'Audio from YouTube in high quality. Paste a link or simply type an album/artist name, confirm the target folder, and start. The target folder is re-confirmed on every start - nothing is hard-wired.',
     dl_label_adresse: 'Address (link) or search term',
@@ -253,6 +259,9 @@ var SPRACHEN = {
     sort_herkunft_netz_karte: '类型 {g} 来自网络（iTunes + 类型卡）',
     sort_herkunft_netz_neu: '类型 {g} 来自网络（iTunes，缺类型卡）',
     sort_zusammenfassung: '堆里共 {alle} 个文件——{um} 个移动，{blieben} 个留下。',
+    sp_umzug_gestartet: 'Spotify 转移已启动（{n} 首）。',
+    sp_fertig_ok: '完成：已从 Spotify 翻译并加载 {n} 首。',
+    sp_fertig_mix: '完成：已加载 {geladen} 首，{fehl} 首失败：{listen}',
 
     dl_intro: '以高音质从 YouTube 获取音频。粘贴链接，或直接输入专辑/歌手名称，确认目标文件夹后开始。每次启动都会重新确认目标文件夹——没有任何固定写死的设置。',
     dl_label_adresse: '地址（链接）或搜索词',
@@ -364,6 +373,9 @@ var SPRACHEN = {
     sort_herkunft_netz_karte: 'ジャンル {g}：ネットから（iTunes + ジャンルカード）',
     sort_herkunft_netz_neu: 'ジャンル {g}：ネットから（iTunes、カード欠落）',
     sort_zusammenfassung: 'スタンプ内ファイル {alle} 件——{um} 件移動、{blieben} 件残留。',
+    sp_umzug_gestartet: 'Spotify 移行を開始しました（{n} 曲）。',
+    sp_fertig_ok: '完了：Spotify から翻訳して {n} 曲を読み込みました。',
+    sp_fertig_mix: '完了：{geladen} 曲を読み込み、{fehl} 曲が失敗：{listen}',
 
     dl_intro: '高品質なYouTubeオーディオ。リンクを貼り付けるか、アルバム/アーティスト名を直接入力し、保存先フォルダを確認して開始します。保存先フォルダは毎回再確認されます——固定設定はありません。',
     dl_label_adresse: 'アドレス（リンク）または検索語',
