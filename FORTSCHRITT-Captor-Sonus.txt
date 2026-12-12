@@ -646,3 +646,20 @@ Suchbegriffe; bei echten Links/Playlists wird die komplette Trackliste gezeigt.
   Tests 18/18 gruen, Release gebaut (~17:51), App laeuft als
   PID 30320. Commit 5e7c38b buendelt beide Wuensche (im Body
   ausdruecklich benannt). User-Tests stehen weiter an.
+- ~18:11 Uhr - Screenshot-Befund: deutsche Begruendungen im
+  englischen Fenster:
+  Im Sortier-Plan stand als Grund pro Datei deutscher Fliesstext
+  aus dem Rust-Backend ("Genre OST aus gemerkt aus dem Netz"),
+  auch unter EN/ZH/JA - und die Stapel-Zusammenfassung ebenso.
+  Loesung wie spaeter geplant, jetzt fuer den Sortier-Plan:
+  Plan/PlanZeile tragen grund (Schluessel-Code) plus grund_g
+  (Genre-Parameter) statt warum; die Herkunft-Werte in plane()
+  sind schon die Codes (sort_herkunft_merker/cache/regal/
+  netz_karte/netz_neu). VorschauAntwort verliert das Feld
+  zusammenfassung: das Fenster zaehlt die Zeilen selbst und
+  uebersetzt t('sort_zusammenfassung', {alle, um, blieben}).
+  Neun Schluessel in allen vier Woerterbuechern (108/108,
+  nichts tot). Tests 18/18 gruen, Release gebaut (~18:09),
+  App laeuft als PID 30260. Commit 9d4c6ac.
+  Der Rest des Backend-Loalisierungsschritts (Umzugs-Meldungen,
+  Rueckgaengig, Fehler-Keys) bleibt fuer spaeter notiert.

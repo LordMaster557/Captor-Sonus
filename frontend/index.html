@@ -612,34 +612,46 @@ https://open.spotify.com/album/..."></textarea>
       var antwort = await window.__TAURI__.core.invoke('vorschau',
         { regal: regal, stapel: stapel, opt: sammleOpt() });
       sortStatus('');
-      // Die Zusammenfassung zaehlt hier aus den Zeilen und steht in der
-      // gewaehlten Sprache da - der Rust-Teil schickt nur noch Schluessel.
-      var um = antwort.zeilen.filter(function(z){ return !z.bleibt; }).length;
-      zaehler.textContent = t('sort_zusammenfassung', {
-        alle: antwort.zeilen.length, um: um, blieben: antwort.zeilen.length - um
-      });
-      liste.innerHTML = '';
-      antwort.zeilen.forEach(function(z){
-        var d = document.createElement('div');
-        d.className = 'plan' + (z.bleibt ? ' bleibt' : '');
-        var anzeige = document.createElement('div'); anzeige.className = 'p-titel'; anzeige.textContent = z.anzeige;
-        var w = document.createElement('span'); w.className = 'warum';
-        w.textContent = z.grund ? t(z.grund, { g: z.grund_g || '' }) : '';
-        var f = document.createElement('div'); f.className = 'p-datei'; f.textContent = z.datei;
-        d.appendChild(anzeige); d.appendChild(w); d.appendChild(f);
-        if (z.ziel) {
-          var p = document.createElement('div'); p.className = 'p-ziel';
-          p.textContent = '→ ' + z.ziel;
-          d.appendChild(p);
-        }
-        liste.appendChild(d);
-      });
-      if (!antwort.zeilen.length) {
-        zaehler.textContent = t('stapel_leer');
-      }
+      sortLetzte = antwort.zeilen;
+      sortPlanZeigen(antwort.zeilen);
     } catch (e) {
       sortStatus('');
       document.getElementById('sortlog').textContent = t('fehler_prefix') + e + '\n';
+    }
+  }
+  // Der Plan steht als Zeilenliste im Fenster und uebersetzt seine Gruende
+  // ueber t() - deshalb bleibt der letzte Plan bereit, damit ein Sprach-
+  // umstieg die Liste neu zeichnen kann (sonst steht sie in der alten
+  // Sprache da, waehrend die Chrome schon neu ist).
+  var sortLetzte = null;
+  function sortPlanZeigen(zeilen){
+    var zaehler = document.getElementById('planZusammenfassung');
+    var liste = document.getElementById('planliste');
+    if (!liste) { return; }
+    // Die Zusammenfassung zaehlt aus den Zeilen und steht in der gewaehlten
+    // Sprache da - der Rust-Teil schickt nur noch Schluessel.
+    var um = zeilen.filter(function(z){ return !z.bleibt; }).length;
+    zaehler.textContent = t('sort_zusammenfassung', {
+      alle: zeilen.length, um: um, blieben: zeilen.length - um
+    });
+    liste.innerHTML = '';
+    zeilen.forEach(function(z){
+      var d = document.createElement('div');
+      d.className = 'plan' + (z.bleibt ? ' bleibt' : '');
+      var anzeige = document.createElement('div'); anzeige.className = 'p-titel'; anzeige.textContent = z.anzeige;
+      var w = document.createElement('span'); w.className = 'warum';
+      w.textContent = z.grund ? t(z.grund, { g: z.grund_g || '' }) : '';
+      var f = document.createElement('div'); f.className = 'p-datei'; f.textContent = z.datei;
+      d.appendChild(anzeige); d.appendChild(w); d.appendChild(f);
+      if (z.ziel) {
+        var p = document.createElement('div'); p.className = 'p-ziel';
+        p.textContent = '→ ' + z.ziel;
+        d.appendChild(p);
+      }
+      liste.appendChild(d);
+    });
+    if (!zeilen.length) {
+      zaehler.textContent = t('stapel_leer');
     }
   }
   // Der Bestaetigungs-Dialog als Promise: mittig, ruhig, in der Glas-Sprache
@@ -1172,6 +1184,9 @@ https://open.spotify.com/album/..."></textarea>
     chipZustaende();
     zaehlerAktualisieren();
     if (wtLetzter) { werkzeugeZeigen(wtLetzter); }
+    // Der Sortier-Plan uebersetzt seine Gruende ueber t(): bei Sprach-
+    // umstieg neu zeichnen, sonst bleibt er in der alten Sprache stehen.
+    if (sortLetzte) { sortPlanZeigen(sortLetzte); }
   };
   applyI18n();
 </script>

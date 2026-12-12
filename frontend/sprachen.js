@@ -452,7 +452,7 @@ var SPRACH_LANGE = { de: 'de', en: 'en', zh: 'zh', ja: 'ja' };
 var sprache = 'de';
 try {
   var gemerkt = localStorage.getItem('captor-sonus-sprache');
-  if (gemerkt && SPRACHEN[gemerkte]) { sprache = gemerkt; }
+  if (gemerkt && SPRACHEN[gemerkt]) { sprache = gemerkt; }
 } catch (e) { /* ohne Speicher: bleibt bei Deutsch */ }
 // t(holt einen Schluessel in der aktuellen Sprache, optional mit {platzhalter}).
 function t(schluessel, params) {
