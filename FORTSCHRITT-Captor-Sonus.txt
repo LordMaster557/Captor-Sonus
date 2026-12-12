@@ -730,3 +730,20 @@ Suchbegriffe; bei echten Links/Playlists wird die komplette Trackliste gezeigt.
   Offene User-Schritte: GitHub-Repo LordMaster557/Captor-
   Sonus anlegen, main + Tag pushen, Release v0.1.0 mit den
   beiden Zips und den Notes anlegen; Auris-Commit pushen.
+- ~19:20 Uhr - RELEASE LIVE (Go des Users):
+  gh-CLI war als LordMaster557 mit repo-Scope angemeldet,
+  daher lief der ganze Pfad hierueber:
+  Repo https://github.com/LordMaster557/Captor-Sonus public
+  angelegt, main und Tag v0.1.0 gepusht, Release v0.1.0 mit
+  Captor-Sonus_v0.1.0_portable.zip und
+  Captor-Sonus_v0.1.0_Source-Code.zip sowie den Notes als
+  Text angelegt:
+  https://github.com/LordMaster557/Captor-Sonus/releases/
+  tag/v0.1.0
+  Auris: Cross-Link-Commit 6cce55b gepusht (4c2bdff..6cce55b),
+  die Gegen-Verweise sind damit in allen vier Sprach-Readmes
+  live.
+  Damit ist Phase 5 (Uebergabe/Release) fuer v0.1.0 erledigt.
+  Restposten fuer spaeter: Rest-Loalisierung der Rust-Meldungen,
+  Re-Render der YT-Kandidatenliste bei Sprach-Umstieg (falls
+  Wuensche), zh/ja-README-Feinschliff fuer Captor Sonus.
