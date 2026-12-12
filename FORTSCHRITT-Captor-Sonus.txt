@@ -681,3 +681,25 @@ Suchbegriffe; bei echten Links/Playlists wird die komplette Trackliste gezeigt.
   App laeuft als PID 30844. Commit 07b777d.
   Lehre fuer spaeter: Jede dynamische Liste, die t() nutzt, muss
   bei Sprach-Umstieg ueber i18nNachZug neu gezeichnet werden.
+- ~18:53 Uhr - Test-Runde Welle 2: Icon und Spotify-Urteil:
+  (1) App-Icon in der Design-Sprache (wie der Auris-Look):
+  dunkle Glas-Kachel (#0C3644->#062028) mit Akzent-Rand und
+  cyaner Wellenform aus fuenf Balken. tauri-CLI fehlt auf der
+  Maschine, daher das ICO per System.Drawing selbst gebaut
+  (16/24/32/48/64/128/256 als PNG-Eintraege im ICO-Container);
+  Struktur Eintrag fuer Eintrag verifiziert (Offsets verkettet,
+  PNG-Magik an jeder Stelle), 256er als Vorschau gerendert und
+  gegengecheckt. Die EXE traegt das Icon (ExtractAssociatedIcon
+  liefert 32x32).
+  (2) Spotify-Schlussmeldung im Log war deutscher Fliesstext und
+  stand auch unter EN/ZH/JA deutsch da ("Fertig: 16 geladen,
+  2 schlugen fehl: ..."). spotify_laden sendet das Urteil jetzt
+  als Daten ({ok, geladen, fehler}); das Fenster baut den Satz
+  in seiner Sprache (sp_fertig_ok / sp_fertig_mix), der
+  Start-Rueckweg ebenso (sp_umzug_gestartet). Der alte
+  /^Fertig/-Anker im Frontend faellt weg - ok ist ein Feld.
+  Drei neue Schluessel in allen vier Woerterbuechern.
+  Compile-Faenge unterwegs mitgenommen: emit verlangt Clone am
+  Payload, und usize muss als u32 uebersetzt werden.
+  Tests 18/18 gruen, Release gebaut (~18:52), App laeuft als
+  PID 22072. Commit d33f392.
