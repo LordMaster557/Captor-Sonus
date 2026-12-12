@@ -591,3 +591,25 @@ Suchbegriffe; bei echten Links/Playlists wird die komplette Trackliste gezeigt.
   Release gebaut ~17:30, App laeuft als PID 27796. Der Balken
   zeigt sich erst waehrend eines echten Laufs; zum Gegencheck
   einen kleinen Download oder einen Spotify-Umzug starten.
+- ~17:40 Uhr - Release-Vorbereitung (Phase 5-Start):
+  Entscheidungen des Users: Lizenz MIT, README zweisprachig
+  (DE+EN), und als Rueckraeum-Paket: M:\-Fallback raus,
+  .gitignore, Git-Initialcommit, alte Build-Logs loeschen.
+  Erledigt: LICENSE (MIT), README.md (DE zuerst, EN danach,
+  mit Voraussetzungen, Rechts-Teil und Fremd-Lizenz-Hinweisen:
+  yt-dlp Unlicense bzw. ISC/MIT im Zip, ffmpeg LGPL 2.1+
+  bzw. GPL je nach Build), .gitignore (target, gen, tools,
+  *.exe, lied-richtungen.txt, Logs), .gitattributes (text=auto
+  gegen die CRLF-Warnungen). In download.rs sucht finde_
+  werkzeug jetzt neben der App plus PATH statt des
+  personalisierten M:\-Orners; sortier.rs verliert denselben
+  Fallback fuer den Daten-Ordner (daten neben der App oder
+  Projekt-Root bleiben). build-log.txt und build-release-log.txt
+  geloescht - die Chronik lebt hier.
+  Git initialisiert (Branch main): Root-Commit b3628dc mit 24
+  Dateien (10451 Zeilen, bewusst binärfrei: keine tools, kein
+  target, kein Cache) und Chore-Commit 96fe7e0 fuer die
+  Zeilenenden-Normalisierung. Push auf GitHub liegt beim User
+  (seine Credentials, sein Repo).
+  Tests 18/18 gruen nach den Code-Änderungen, Release neu
+  gebaut (~17:37), App laeuft als PID 26076.
