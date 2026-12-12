@@ -542,11 +542,15 @@ fn genre_aus_netz(roh: &str, karten: &HashMap<String, String>) -> (String, bool)
 // --------------------------------------------------------------- Plan
 
 // Ein geplanter Umzug: von wo nach wo, mit Anzeigename und Begruendung.
+// Die Begruendung reist als Schluessel-Code plus Parameter mit (grund/grund_g):
+// uebersetzt sie das Fenster in seiner Sprache, statt deutsche Rohtexte
+// durch die Oberflaeche zu tragen.
 pub struct Plan {
     pub quelle: PathBuf,
     pub ziel: Option<PathBuf>,
     pub anzeige: String,
-    pub warum: String,
+    pub grund: String,
+    pub grund_g: String,
     pub bleibt: bool,
 }
 
@@ -555,14 +559,14 @@ pub struct PlanZeile {
     pub datei: String,
     pub anzeige: String,
     pub ziel: Option<String>,
-    pub warum: String,
+    pub grund: String,
+    pub grund_g: String,
     pub bleibt: bool,
 }
 
 #[derive(serde::Serialize)]
 pub struct VorschauAntwort {
     pub zeilen: Vec<PlanZeile>,
-    pub zusammenfassung: String,
 }
 
 fn pruefe(regal: &str, stapel: &str) -> Result<(PathBuf, PathBuf), String> {
@@ -638,7 +642,7 @@ fn plane(regal: &Path, stapel: &Path, opt: &Optionen) -> Result<Vec<Plan>, Strin
             let lower = k.to_lowercase();
             if let Some(g) = merker.get(&lower) {
                 genre = Some(g.clone());
-                herkunft = "Merk-Datei".into();
+                herkunft = "sort_herkunft_merker".into();
                 break;
             }
         }
@@ -646,7 +650,7 @@ fn plane(regal: &Path, stapel: &Path, opt: &Optionen) -> Result<Vec<Plan>, Strin
             for k in &kandidaten {
                 if let Some(g) = cache.get(&k.to_lowercase()) {
                     genre = Some(g.clone());
-                    herkunft = "gemerkt aus dem Netz".into();
+                    herkunft = "sort_herkunft_cache".into();
                     break;
                 }
             }
@@ -655,7 +659,7 @@ fn plane(regal: &Path, stapel: &Path, opt: &Optionen) -> Result<Vec<Plan>, Strin
             for k in &kandidaten {
                 if let Some((_, g)) = index.get(&k.to_lowercase()) {
                     genre = Some(g.clone());
-                    herkunft = "Regal".into();
+                    herkunft = "sort_herkunft_regal".into();
                     break;
                 }
             }
@@ -666,9 +670,9 @@ fn plane(regal: &Path, stapel: &Path, opt: &Optionen) -> Result<Vec<Plan>, Strin
                     let (g, gekannt) = genre_aus_netz(&raw, &karten);
                     if !g.is_empty() {
                         herkunft = if gekannt {
-                            "Netz (iTunes + Genre-Karte)".into()
+                            "sort_herkunft_netz_karte".into()
                         } else {
-                            "Netz (iTunes, Karte fehlt)".into()
+                            "sort_herkunft_netz_neu".into()
                         };
                         cache_merken(k, &g);
                         genre = Some(g);
@@ -723,8 +727,8 @@ fn plane(regal: &Path, stapel: &Path, opt: &Optionen) -> Result<Vec<Plan>, Strin
                 quelle: r.quelle,
                 ziel: None,
                 anzeige,
-                warum: "Genre unklar (weder Merk-Datei, noch Regal, noch Netz) - bleibt im Stapel"
-                    .into(),
+                grund: "sort_unklar".into(),
+                grund_g: String::new(),
                 bleibt: true,
             });
             continue;
@@ -818,22 +822,26 @@ fn plane(regal: &Path, stapel: &Path, opt: &Optionen) -> Result<Vec<Plan>, Strin
                 quelle: r.quelle,
                 ziel: None,
                 anzeige,
-                warum: "Ziel liegt schon im Regal (Doppelung) - bleibt im Stapel".into(),
+                grund: "sort_doppelung".into(),
+                grund_g: String::new(),
                 bleibt: true,
             });
             continue;
         }
 
-        let warum = if r.herkunft.is_empty() {
-            format!("Genre {genre}")
+        // Die Herkunft ist schon ein Schluessel-Code (sort_herkunft_*); der
+        // Genre-Name reist als Parameter mit und wird im Fensteruebersetzt.
+        let grund = if r.herkunft.is_empty() {
+            "sort_genre_nur".to_string()
         } else {
-            format!("Genre {genre} aus {}", r.herkunft)
+            r.herkunft.clone()
         };
         eintraege.push(Plan {
             quelle: r.quelle,
             ziel: Some(ziel),
             anzeige,
-            warum,
+            grund,
+            grund_g: genre,
             bleibt: false,
         });
     }
@@ -935,7 +943,8 @@ pub fn vorschau(regal: String, stapel: String, opt: Optionen) -> Result<Vorschau
                     .to_string_lossy()
                     .into_owned()
             }),
-            warum: e.warum.clone(),
+            grund: e.grund.clone(),
+            grund_g: e.grund_g.clone(),
             bleibt: e.bleibt,
         })
         .collect();
@@ -947,14 +956,9 @@ pub fn vorschau(regal: String, stapel: String, opt: Optionen) -> Result<Vorschau
             .then(a.datei.cmp(&b.datei))
     });
 
-    let umziehen = eintraege.iter().filter(|e| !e.bleibt).count();
-    let zusammenfassung = format!(
-        "{} Dateien im Stapel - {} ziehen um, {} bleiben.",
-        eintraege.len(),
-        umziehen,
-        eintraege.len() - umziehen
-    );
-    Ok(VorschauAntwort { zeilen, zusammenfassung })
+    // Die Zusammenfassung zaehlt das Fenster selbst aus den Zeilen und
+    // uebersetzt sie in seiner Sprache - hier reist nur der Plan.
+    Ok(VorschauAntwort { zeilen })
 }
 
 fn rueckweg_datei() -> PathBuf {

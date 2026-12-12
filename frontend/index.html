@@ -612,13 +612,19 @@ https://open.spotify.com/album/..."></textarea>
       var antwort = await window.__TAURI__.core.invoke('vorschau',
         { regal: regal, stapel: stapel, opt: sammleOpt() });
       sortStatus('');
-      zaehler.textContent = antwort.zusammenfassung;
+      // Die Zusammenfassung zaehlt hier aus den Zeilen und steht in der
+      // gewaehlten Sprache da - der Rust-Teil schickt nur noch Schluessel.
+      var um = antwort.zeilen.filter(function(z){ return !z.bleibt; }).length;
+      zaehler.textContent = t('sort_zusammenfassung', {
+        alle: antwort.zeilen.length, um: um, blieben: antwort.zeilen.length - um
+      });
       liste.innerHTML = '';
       antwort.zeilen.forEach(function(z){
         var d = document.createElement('div');
         d.className = 'plan' + (z.bleibt ? ' bleibt' : '');
         var anzeige = document.createElement('div'); anzeige.className = 'p-titel'; anzeige.textContent = z.anzeige;
-        var w = document.createElement('span'); w.className = 'warum'; w.textContent = z.warum;
+        var w = document.createElement('span'); w.className = 'warum';
+        w.textContent = z.grund ? t(z.grund, { g: z.grund_g || '' }) : '';
         var f = document.createElement('div'); f.className = 'p-datei'; f.textContent = z.datei;
         d.appendChild(anzeige); d.appendChild(w); d.appendChild(f);
         if (z.ziel) {

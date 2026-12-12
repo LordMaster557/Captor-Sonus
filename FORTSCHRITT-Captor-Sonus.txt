@@ -626,3 +626,23 @@ Suchbegriffe; bei echten Links/Playlists wird die komplette Trackliste gezeigt.
   schalten weiter korrekt. Release neu gebaut (~17:42), App
   laeuft als PID 34920. Commit c614a72.
   Als naechstes: User-Tests inkl. Screenshots, dann Release.
+- ~17:53 Uhr - Feedback-Runde: Scrollbalken und Werkzeuge:
+  (1) Scrollbalken im Haus Stil: globale ::-webkit-scrollbar-Regeln
+  (plus scrollbar-width/color fuer Firefox-Fallback): schmale
+  Schiene, halbtransparenter runder Daumen, Akzent bei Hover und
+  Active. Die hellen System-Balken passen nicht zum Glas-Design.
+  (2) Neuer Nav-Punkt "Werkzeuge" (vielter Bereich): src/
+  werkzeuge.rs mit werkzeuge_status (lokale Versionen von yt-dlp,
+  ffmpeg, ffprobe via --version/-version, plus GitHub-Check der
+  yt-dlp-Release via ureq) und werkzeuge_aktualisieren (yt-dlp
+  -U, der offizielle Selbst-Update-Weg). ffmpeg bleibt Handarbeit
+  mit Link auf ffmpeg.org: die Windows-Builds kommen in Varianten
+  (LGPL gegen GPL), yt-dlp scheitert selten daran - Automatik
+  wuerde mehr Risiko einbauen als Nutzen (User-Entscheidung).
+  Neun Schluessel in allen vier Woerterbuechern (99/99, nichts
+  tot); Sprach-Umstieg zeichnet die Werkzeug-Karten neu.
+  Ein Apostroph in einem EN-Textsatz hatte den String gebrochen
+  ("yt-dlp's own") - umformuliert und mit node --check gefangen.
+  Tests 18/18 gruen, Release gebaut (~17:51), App laeuft als
+  PID 30320. Commit 5e7c38b buendelt beide Wuensche (im Body
+  ausdruecklich benannt). User-Tests stehen weiter an.
