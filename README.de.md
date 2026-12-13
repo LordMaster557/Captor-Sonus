@@ -6,7 +6,7 @@
 
 Gebaut mit Tauri 2 · Rust · WebView2
 
-[![Version](https://img.shields.io/badge/version-0.1.0-50dcff?style=for-the-badge)](https://github.com/LordMaster557/Captor-Sonus/releases/latest)
+[![Version](https://img.shields.io/badge/version-0.1.1-50dcff?style=for-the-badge)](https://github.com/LordMaster557/Captor-Sonus/releases/latest)
 [![Plattform](https://img.shields.io/badge/platform-Windows%20x64-0078d4?style=for-the-badge)]()
 [![Tauri 2](https://img.shields.io/badge/Tauri%202-Rust-5b8cff?style=for-the-badge)]()
 [![Lizenz](https://img.shields.io/badge/license-MIT-9a6bff?style=for-the-badge)](LICENSE)
@@ -15,10 +15,10 @@ Gebaut mit Tauri 2 · Rust · WebView2
 
 ### ⬇ Download
 
-[![Download the latest release](https://img.shields.io/badge/⬇%20Download-Captor%20Sonus%20v0.1.0-50dcff?style=for-the-badge&logo=github&logoColor=white)](https://github.com/LordMaster557/Captor-Sonus/releases/latest)
+[![Download the latest release](https://img.shields.io/badge/⬇%20Download-Captor%20Sonus%20v0.1.1-50dcff?style=for-the-badge&logo=github&logoColor=white)](https://github.com/LordMaster557/Captor-Sonus/releases/latest)
 
 Der Release enthält zwei Stück:
-`Captor-Sonus_v0.1.0_portable.zip` (Ordner entpacken, eigene Werkzeuge hinlegen, Doppelklick) · `Captor-Sonus_v0.1.0_Source-Code.zip` (kompletter Quellcode)
+`Captor-Sonus_v0.1.1_portable.zip` (Ordner entpacken, eigene Werkzeuge hinlegen, Doppelklick) · `Captor-Sonus_v0.1.1_Source-Code.zip` (kompletter Quellcode)
 
 </div>
 
@@ -95,7 +95,7 @@ Dunkles Glas mit zwei Akzenten (Klar in Cyan, Tinte in Violett) und der Oberflä
 
 ## 📥 Installation
 
-**Portabel:** `Captor-Sonus_v0.1.0_portable.zip` entpacken, wo es dir passt, und `captor-sonus.exe` doppelklicken. Kein Install, keine Admin-Rechte.
+**Portabel:** `Captor-Sonus_v0.1.1_portable.zip` entpacken, wo es dir passt, und `captor-sonus.exe` doppelklicken. Kein Install, keine Admin-Rechte.
 
 **Eigene Werkzeuge:** Captor Sonus bringt **keine** Fremd-Binaries mit. Lege deine eigenen Kopien von `yt-dlp.exe` und `ffmpeg.exe` / `ffprobe.exe` in einen `tools`-Ordner neben der exe — oder irgendwohin im `PATH`:
 

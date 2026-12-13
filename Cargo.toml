@@ -1,6 +1,6 @@
 [package]
 name = "captor-sonus"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 description = "Captor Sonus - YouTube-Ton laden und Musik einsortieren, in einem Fenster"
 

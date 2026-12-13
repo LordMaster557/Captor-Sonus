@@ -792,3 +792,12 @@ Suchbegriffe; bei echten Links/Playlists wird die komplette Trackliste gezeigt.
   fehlende Datei) - aus git HEAD wiederhergestellt und mit
   node --check gesichert.
   Release gebaut, App laeuft unter CSP als PID 3492.
+- 13.12. ~08:52 Uhr - v0.1.1 als Hardening-Release:
+  Weil die oeffentlichen v0.1.0-Pakete noch den VOR der
+  Haertung stehenden Build enthielten, wurde die Version
+  hochgezogen statt die Assets still zu tauschen: Cargo.toml
+  und tauri.conf.json auf 0.1.1, README-Badges und Zip-Namen
+  nachgezogen, RELEASE-NOTES_v0.1.1.md (EN+DE) geschrieben.
+  Pakete neu gebaut (portable + source aus dem Tag), Release
+  v0.1.1 mit den Notes angelegt; v0.1.0 bleibt als Historie
+  stehen. App auf 0.1.1 neu gebaut und gestartet.
