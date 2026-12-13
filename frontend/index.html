@@ -1137,6 +1137,16 @@ https://open.spotify.com/album/..."></textarea>
       status.textContent = t('fehler_prefix') + e;
     }
   }
+  // Log-Zeilen in Farbe: als DOM gebaut, nie als innerHTML - die Payloads
+  // koennen Titel und Fehlertexte aus fernen Quellen sein (Spotify, yt-dlp),
+  // die duerfen im Fenster niemals zu Markup werden (Sicherheits-Check).
+  function logZeileFarbig(log, ok, text){
+    var span = document.createElement('span');
+    span.className = ok ? 'fertig' : 'fehler';
+    span.textContent = (ok ? '✓ ' : '! ') + text;
+    log.appendChild(span);
+    log.appendChild(document.createTextNode('\n'));
+  }
   if (window.__TAURI__ && window.__TAURI__.event) {
     window.__TAURI__.event.listen('download-log', function(ev){ logHinzu(String(ev.payload)); });
     window.__TAURI__.event.listen('download-fertig', function(ev){
@@ -1144,7 +1154,7 @@ https://open.spotify.com/album/..."></textarea>
       // Das Häkchen gehoert nur den echten Erfolgsmeldungen; Code-Meldungen
       // bekommen ein Rauteile in Warnfarbe (vorher stand ✓ vor alles).
       var ok = /^(Fertig|Prüfung beendet)/.test(ev.payload);
-      log.innerHTML += '<span class="' + (ok ? 'fertig' : 'fehler') + '">' + (ok ? '✓ ' : '! ') + ev.payload + '</span>\n';
+      logZeileFarbig(log, ok, String(ev.payload));
       log.scrollTop = log.scrollHeight;
       if (ok) { document.getElementById('logBalken').style.width = '100%'; }
     });
@@ -1183,8 +1193,7 @@ https://open.spotify.com/album/..."></textarea>
             fehl: (p.fehler || []).length,
             listen: (p.fehler || []).join(' | ')
           });
-      log.innerHTML += '<span class="' + (ok ? 'fertig' : 'fehler') + '">'
-        + (ok ? '✓ ' : '! ') + text + '</span>\n';
+      logZeileFarbig(log, ok, text);
       log.scrollTop = log.scrollHeight;
       document.getElementById('spStatus').textContent = text;
       if (ok) { document.getElementById('spBalken').style.width = '100%'; }

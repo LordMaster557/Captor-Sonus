@@ -747,3 +747,22 @@ Suchbegriffe; bei echten Links/Playlists wird die komplette Trackliste gezeigt.
   Restposten fuer spaeter: Rest-Loalisierung der Rust-Meldungen,
   Re-Render der YT-Kandidatenliste bei Sprach-Umstieg (falls
   Wuensche), zh/ja-README-Feinschliff fuer Captor Sonus.
+- 13.12. ~08:40 Uhr - Sicherheits-Check nach Threads-Feedback:
+  Ein Threads-Post (hinter Login, Inhalt hier nicht lesbar) nennt
+  eine "Sicherheitsluecke"; User-Wunsch: angehen. Audit gegen die
+  typischen Vektoren eines Download-Tools:
+  * Kommando-Injektion: nein - yt-dlp/ffmpeg laufen als
+    Argument-Arrays, nie ueber eine Shell.
+  * Pfad-Traversal: nein - saeuber() ersetzt Pfadtrenner durch '-',
+    schneidet Steuerzeichen und fuegende Punkte ab.
+  * Netz: nur HTTPS mit festen Hosts (Spotify-Embed, iTunes,
+    GitHub-API); WebView laedt nur lokale Assets.
+  * Fund und behoben: zwei Log-Stellen haengten Remote-Texte
+    (Spotify-Titel/Fehler) per innerHTML an - jetzt DOM-Bau ueber
+    logZeileFarbig mit textContent. Die uebrigen innerHTML-Vorkommen
+    sind leere Zuweisungen (Clear) und damit harmlos.
+  * SECURITY.md angelegt: Vertrauensgrenzen, bekannte Grenzen
+    (yt-dlp -U ohne Pruefsumme ist ein Upstream-Mechanismus),
+    Meldekanal fuer Schwachstellen.
+  Release neu gebaut, App laeuft wieder. Der konkrete Vorwurf des
+  Posts bleibt offen, bis Text/Screenshot vom User vorliegen.
