@@ -766,3 +766,29 @@ Suchbegriffe; bei echten Links/Playlists wird die komplette Trackliste gezeigt.
     Meldekanal fuer Schwachstellen.
   Release neu gebaut, App laeuft wieder. Der konkrete Vorwurf des
   Posts bleibt offen, bis Text/Screenshot vom User vorliegen.
+- 13.12. ~08:46 Uhr - Threads-Post ausgewertet, beide Punkte
+  angegangen (Screenshot vom User):
+  * Behauptung 1 (XSS via innerHTML in index.html 1147/1186):
+    BESTAETIGT - genau die beiden Stellen waren der Fruehstuecks-
+    Fix (DOM-Bau mit textContent, Commit 5fb0b59). Zeilennummern
+    im Post passen exakt zum Stand vor dem Fix.
+  * Behauptung 2 (Kette: invoke('laden') mit '--exec=calc.exe',
+    download.rs Zeile 414): TEILWEISE BESTAETIGT als Kette. Die
+    Auswahl-Adressen wandern ungeprueft als argv zu yt-dlp; ein
+    fuehrendes "-" wuerde yt-dlp als Option deuten (--exec).
+    Nuancierung: remote kommt auf dem legalen Weg nur https
+    zurueck, die Kette brauchte also erst die XSS aus Behauptung
+    1 als Einstieg. Haertung trotzdem tief eingebaut:
+    pruefe_adresse() lehnt fuehrende Minus und Steuerzeichen in
+    laden() und pruefen() ab (Commit folgt).
+  * Gruendungsschliesser: CSP gesetzt (script-src 'self', JS
+    extern in app.js/sprachen.js, Inline-Handler laufen nicht,
+    IPC nur an den Tauri-Endpunkt). Inline-Skript aus index.html
+    nach frontend/app.js extrahiert (~730 Zeilen), Rendering
+    unter CSP per PrintWindow gegengecheckt (volles UI).
+  * SECURITY.md ergaenzt: CSP- und Argument-Tor-Abschnitt (EN+DE).
+  Fehler beim Einbau unterwegs: das Extraktions-Skript hatte index.html
+  schon umgeschrieben, als app.js fehlschlug (Resolve-Path auf
+  fehlende Datei) - aus git HEAD wiederhergestellt und mit
+  node --check gesichert.
+  Release gebaut, App laeuft unter CSP als PID 3492.

@@ -333,6 +333,24 @@ fn starte_ausgabe_tailer(
     });
 }
 
+// Adressen als yt-dlp-Argumente: alles, was mit "-" beginnt, deutet yt-dlp
+// als Option (--exec eingeschlossen, Sicherheits-Check 2026-12-13). Eine
+// solche Zeichenkette wird als Adresse abgelehnt, damit fremder Text nie
+// als Programm-Option in den Aufruf wandert. Steuerzeichen taugen ebenfalls
+// nicht als Adresse und koennen die Zeilenparser von yt-dlp stoeren.
+fn pruefe_adresse(eingabe: &str) -> Result<(), String> {
+    if eingabe.starts_with('-') {
+        return Err(
+            "Eine Adresse darf nicht mit '-' beginnen - das wuerde yt-dlp als Option deuten."
+                .into(),
+        );
+    }
+    if eingabe.chars().any(char::is_control) {
+        return Err("Eine Adresse darf keine Steuerzeichen enthalten.".into());
+    }
+    Ok(())
+}
+
 #[tauri::command]
 pub fn laden(
     app: tauri::AppHandle,
@@ -354,6 +372,14 @@ pub fn laden(
     }
     if ordner.trim().is_empty() {
         return Err("Bitte einen Zielordner angeben.".into());
+    }
+    // Jede Adresse, die spaeter als yt-dlp-Argument wandert, durch das Tor:
+    // fuehrende Minus oder Steuerzeichen sind keine Adresse (siehe pruefe_adresse).
+    for u in &urls {
+        pruefe_adresse(u)?;
+    }
+    if !url.trim().is_empty() && !ist_such_eingabe(&url) {
+        pruefe_adresse(&url)?;
     }
     let ziel = PathBuf::from(ordner.trim());
     if !ziel.exists() {
@@ -437,6 +463,11 @@ pub fn laden(
 pub fn pruefen(app: tauri::AppHandle, url: String) -> Result<String, String> {
     if url.trim().is_empty() {
         return Err("Bitte eine Adresse (Link) oder einen Suchbegriff einfuegen.".into());
+    }
+    // wie in laden(): Adressen durch das Tor, Suchbegriffe tragen das
+    // ytsearch-Praefix mit sich und koennen deshalb nicht als Option starten.
+    if !ist_such_eingabe(&url) {
+        pruefe_adresse(&url)?;
     }
     let yt = finde_werkzeug("yt-dlp.exe").ok_or_else(|| {
         "yt-dlp wurde nicht gefunden. Lege es in den tools-Ordner neben der App.".to_string()

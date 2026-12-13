@@ -23,6 +23,13 @@ and where the trust boundaries lie.
   which is the right side of the boundary.
 - **Local only.** The WebView2 window loads local assets; no remote web content
   is rendered inside the app.
+- **Strict CSP (since the 2026-12-13 security check).** The window runs under a
+  Content-Security-Policy: scripts only from same-origin files (`script-src
+  'self'`, all JS lives in `app.js`/`sprachen.js`), inline handlers such as
+  `onerror=...` cannot execute, IPC connects only to the Tauri endpoint.
+- **Argument gate for yt-dlp.** Every string that travels into yt-dlp's argv is
+  checked (`pruefe_adresse`): a leading `-` or control characters are rejected,
+  so foreign text can never become a yt-dlp option like `--exec=...`.
 
 **Known limitations (by design / upstream)**
 
@@ -50,7 +57,11 @@ zusammengefasst: keine Shell-Ausführung (Argument-Arrays statt Shell), nur
 HTTPS-Endpunkte mit festen Hosts, gereinigte Pfadkomponenten gegen
 Pfad-Traversal aus fremden Metadaten, fremde Texte werden im Fenster nie zu
 Markup, keine gebündelten Fremd-Binaries (du bringst yt-dlp/ffmpeg selbst mit),
-und das WebView-Fenster lädt nur lokale Assets.
+das WebView-Fenster lädt nur lokale Assets — und seit dem Sicherheits-Check
+vom 13.12.2026: strikte CSP (Skripte nur aus selben Origin-Dateien,
+Inline-Handler wie onerror laufen nicht) plus Argument-Tor für yt-dlp
+(Adressen mit führendem "-" oder Steuerzeichen werden abgelehnt, damit
+fremder Text nie als Option wie --exec in den Aufruf wandert).
 
 Bekannte Grenzen by design: das yt-dlp-Selbst-Update (`-U`) ersetzt die Binary
 von GitHub über HTTPS ohne Prüfsumme (Mechanismus von yt-dlp selbst); die
