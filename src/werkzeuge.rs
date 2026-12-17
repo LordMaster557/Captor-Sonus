@@ -114,9 +114,22 @@ pub fn werkzeuge_status() -> WerkzeugeStatus {
     WerkzeugeStatus { zeilen, yt_dlp_neu: neu, yt_dlp_update: update }
 }
 
-/// Der Befehl hinter "Aktualisieren": yt-dlps eigenes Selbst-Update.
+/// Der python.exe-Nachbar einer pip-Installation: Scripts\yt-dlp.exe liegt
+/// zwei Ebenen unter dem Interpreter, also Scripts -> Python -> python.exe.
+fn pip_python(yt_dlp: &std::path::Path) -> Option<std::path::PathBuf> {
+    let python = yt_dlp.parent()?.parent()?.join("python.exe");
+    python.exists().then_some(python)
+}
+
+/// Der Befehl hinter "Aktualisieren": erst yt-dlps eigenes Selbst-Update
+/// (-U). Kommt von pip die klare Verweigerung ("Use that to update"), dann
+/// uebernimmt der Knopf die offizielle pip-Aktualisierung - sonst bleibt
+/// fuer pip-Installationen nur eine Fehlermeldung uebrig, die nichts hilft.
+/// async, weil ein pip-Update gut zwanzig Sekunden dauern kann und ein
+/// synchroner Dauerlauf die WebView2-Pumpe hungern wuerde (Stoerfall
+/// 2026-12-17 bei der Cover-Pflege).
 #[tauri::command]
-pub fn werkzeuge_aktualisieren() -> Result<String, String> {
+pub async fn werkzeuge_aktualisieren() -> Result<String, String> {
     let pfad = finde_werkzeug("yt-dlp.exe")
         .ok_or_else(|| "yt-dlp wurde nicht gefunden - erst in den tools-Ordner legen.".to_string())?;
     let mut befehl = Command::new(&pfad);
@@ -127,17 +140,42 @@ pub fn werkzeuge_aktualisieren() -> Result<String, String> {
         .map_err(|e| format!("yt-dlp ließ sich nicht starten: {e}"))?;
     let text = String::from_utf8_lossy(&ausgabe.stdout).trim().to_string();
     if ausgabe.status.success() {
-        Ok(if text.is_empty() {
+        return Ok(if text.is_empty() {
             "yt-dlp wurde aktualisiert.".to_string()
         } else {
             text
-        })
-    } else {
-        let fehler = String::from_utf8_lossy(&ausgabe.stderr).trim().to_string();
-        Err(if fehler.is_empty() {
-            format!("yt-dlp -U endete mit Code {}.", ausgabe.status.code().unwrap_or(-1))
-        } else {
-            fehler
-        })
+        });
     }
+    let stderr = String::from_utf8_lossy(&ausgabe.stderr).trim().to_string();
+    if stderr.to_lowercase().contains("pip") {
+        if let Some(python) = pip_python(&pfad) {
+            let mut pip = Command::new(python);
+            pip.args(["-m", "pip", "install", "-U", "yt-dlp"]);
+            crate::download::verberge_fenster(&mut pip);
+            if let Ok(out) = pip.output() {
+                let roh = String::from_utf8_lossy(&out.stdout).trim().to_string();
+                if out.status.success() {
+                    return Ok(if roh.is_empty() {
+                        "yt-dlp wurde ueber pip aktualisiert.".to_string()
+                    } else {
+                        roh
+                    });
+                }
+                let perr = String::from_utf8_lossy(&out.stderr).trim().to_string();
+                return Err(if perr.is_empty() {
+                    format!("pip-Update endete mit Code {}.", out.status.code().unwrap_or(-1))
+                } else {
+                    perr
+                });
+            }
+            return Err(
+                "pip liesse sich nicht starten - aktualisiere yt-dlp bitte manuell mit: python -m pip install -U yt-dlp".to_string(),
+            );
+        }
+    }
+    Err(if stderr.is_empty() {
+        format!("yt-dlp -U endete mit Code {}.", ausgabe.status.code().unwrap_or(-1))
+    } else {
+        stderr
+    })
 }
