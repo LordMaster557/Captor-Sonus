@@ -7,6 +7,7 @@
 <style>
   /* Captor Sonus - Auris-Designsprache: dunkles Glas, feine Paneele, ein Akzent. */
   :root{
+    color-scheme:dark;
     --accent:#50DCFF;            /* Klar */
     --panel:rgba(255,255,255,.078);
     --line:rgba(255,255,255,.125);
@@ -100,7 +101,13 @@
   .look-umschalter{display:flex;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:7px;padding:3px;gap:3px}
   .look-knopf{
     flex:1;text-align:center;font-size:12px;padding:5px 0;border-radius:5px;cursor:pointer;color:var(--muted);
+    /* Auch als <button> (Editor-Reiter) tragen: ohne dies malt der Browser
+       seine weisse UA-Flaeche drunter (User-Review 2026-12-17). */
+    background:transparent;border:none;
   }
+  /* Markierung ruhig halten: volle Akzentfarbe auf ausgewähltem Text
+     blendet im Glas-Design zu heftig (User-Review 2026-12-17). */
+  ::selection{background:color-mix(in srgb,var(--accent) 40%,transparent);}
   .look-knopf.aktiv{background:var(--accent);color:#04121a;font-weight:600}
   html[data-look="tinte"] .look-knopf.aktiv{color:#140818}
   /* Sprach-Schalter: vier Kwoepfe in derselben Schiene wie der Look-Schalter. */
@@ -238,7 +245,9 @@
     display:grid;place-items:center;z-index:50;
   }
   .dialog{
-    width:min(430px,86vw);background:var(--panel);border:1px solid var(--line);
+    /* Dunklere Basis unter dem Glas: ueber einem unruhigen Desktop bleibt
+       der Text im Dialog sonst kaum lesbar (User-Review 2026-12-17). */
+    width:min(430px,86vw);background-color:rgba(7,19,25,.78);border:1px solid var(--line);
     border-radius:12px;padding:18px 20px 16px;
     backdrop-filter:blur(24px) saturate(1.2);-webkit-backdrop-filter:blur(24px) saturate(1.2);
     box-shadow:0 18px 50px rgba(0,0,0,.5);

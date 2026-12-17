@@ -857,3 +857,18 @@ Suchbegriffe; bei echten Links/Playlists wird die komplette Trackliste gezeigt.
   migriert, aktionenVerdrahten() in app.js haengt echte Listener
   an; CSP bleibt strikt. Die Review-Session hat also gleich ihren
   ersten echten Fund geliefert - danke fuer den Klick-Test!
+- 17.12. ~07:05 Uhr - Review-Funde 3-5 (Klick-Test des Users):
+  * Editor lebt: Klicks funktionieren nach dem Listener-Fix,
+    Editierbarkeit/Anzeige "soweit in Ordnung" (User-Woertlich).
+  * Kontrast-Fund: die Editor-Reiter waren <button> mit UA-
+    Default-Weiss als Flaeche (look-knopf war fuer <span>
+    gedacht) -> inaktiv weisse Kaestchen, Text kaum lesbar.
+    Fix: look-knopf bekommt background:transparent;border:none;
+    zusaetzlich color-scheme:dark in :root, damit UA-Kontrollen
+    (Dropdown-Popups, Scrollbalken) dunkel zeichnen.
+  * Glas-Fund: .dialog sass auf reiner --panel-Glas (ca. 8%
+    Weiss) - ueber unruhigem Desktop war der Text schwer
+    lesbar, fremde Akzente schienen durch. Fix: dunklere Basis
+    rgba(7,19,25,.78) unter dem Glas, Blur bleibt.
+  * Selektion beruhigt: ::selection auf 40% Akzent statt
+    voller Flaeche.
