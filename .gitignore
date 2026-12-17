@@ -19,3 +19,7 @@ build-release-log.txt
 # Merker) bleibt lokal; die portable Zip shippingt Default-Dateien mit.
 /daten/
 
+# Die Arbeits-Chronik ist intern: bleibt lokal und hat im oeffentlichen
+# Repo nichts zu suchen (User-Anweisung 2026-12-17).
+/FORTSCHRITT-Captor-Sonus.txt
+

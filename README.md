@@ -1,4 +1,4 @@
-<div align="center">
+﻿<div align="center">
 
 # 🎵 Captor Sonus
 
@@ -6,7 +6,7 @@
 
 Built with Tauri 2 · Rust · WebView2
 
-[![Version](https://img.shields.io/badge/version-0.1.1-50dcff?style=for-the-badge)](https://github.com/LordMaster557/Captor-Sonus/releases/latest)
+[![Version](https://img.shields.io/badge/version-0.1.2-50dcff?style=for-the-badge)](https://github.com/LordMaster557/Captor-Sonus/releases/latest)
 [![Platform](https://img.shields.io/badge/platform-Windows%20x64-0078d4?style=for-the-badge)]()
 [![Tauri 2](https://img.shields.io/badge/Tauri%202-Rust-5b8cff?style=for-the-badge)]()
 [![License](https://img.shields.io/badge/license-MIT-9a6bff?style=for-the-badge)](LICENSE)
@@ -15,10 +15,10 @@ Built with Tauri 2 · Rust · WebView2
 
 ### ⬇ Download
 
-[![Download the latest release](https://img.shields.io/badge/⬇%20Download-Captor%20Sonus%20v0.1.1-50dcff?style=for-the-badge&logo=github&logoColor=white)](https://github.com/LordMaster557/Captor-Sonus/releases/latest)
+[![Download the latest release](https://img.shields.io/badge/⬇%20Download-Captor%20Sonus%20v0.1.2-50dcff?style=for-the-badge&logo=github&logoColor=white)](https://github.com/LordMaster557/Captor-Sonus/releases/latest)
 
 The release contains two pieces:
-`Captor-Sonus_v0.1.1_portable.zip` (unzip the folder, drop in your tools, double-click) · `Captor-Sonus_v0.1.1_Source-Code.zip` (complete source code)
+`Captor-Sonus_v0.1.2_portable.zip` (unzip the folder, drop in your tools, double-click) · `Captor-Sonus_v0.1.2_Source-Code.zip` (complete source code)
 
 </div>
 
@@ -95,7 +95,7 @@ Dark glass with two accents (Klar in cyan, Tinte in violet) and the interface in
 
 ## 📥 Install
 
-**Portable:** unzip `Captor-Sonus_v0.1.1_portable.zip` anywhere you like and double-click `captor-sonus.exe`. No installation, no admin rights.
+**Portable:** unzip `Captor-Sonus_v0.1.2_portable.zip` anywhere you like and double-click `captor-sonus.exe`. No installation, no admin rights.
 
 **Your own tools:** Captor Sonus ships **no** third-party binaries. Put your own copies of `yt-dlp.exe` and `ffmpeg.exe` / `ffprobe.exe` into a `tools` folder next to the exe — or anywhere in the `PATH`:
 
