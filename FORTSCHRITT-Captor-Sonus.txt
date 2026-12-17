@@ -949,3 +949,17 @@ Suchbegriffe; bei echten Links/Playlists wird die komplette Trackliste gezeigt.
   Sofia ohne Laufzeit-Treffer) sind voruebergehend: YouTube-
   Sperre bzw. Suche mit nur 5 Kandidaten - Retry bzw. hoesere
   Kandidatenzahl als spaetere Idee.
+- 17.12. ~08:10 Uhr - Nachlauf und Watchdog gebaut:
+  * Nachlauf im Spotify-Lauf: die Gescheiterten bekommen nach
+    vier Sekunden Atempause noch eine Runde; die Geschafften werden
+    nicht doppelt angefasst; was auch im Nachlauf bleibt, steht im
+    Urteil (Daten, nicht Fliesstext). Motivation: der User-Test
+    mit der fehlenden Regret-Nummer - 403 und Throttling sind
+    fluechtig, der zweite Anlauf geht oft ueber die Buehne.
+  * Watchdog: app.js meldet alle fuenf Sekunden per cs_heartbeat
+    ein Lebenszeichen; ein Rust-Thread prueft seit dem Start (mit
+    30s Gnadenfrist) und klopft bei 25s Stillstand einmal je
+    Episode mit einer MessageBoxW ueber die System-DLL an
+    (zweisprachig, kein neues Crate). Kein Fenster mehr = Thread
+    geht raus. Motivation: die zwei Einfrier-Vorfaelle vom
+    2026-12-17 (schwarz/weiss, Klicks tot).

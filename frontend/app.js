@@ -915,3 +915,14 @@
     });
   }
   aktionenVerdrahten();
+
+  // Watchdog-Herzschlag: alle fuenf Sekunden ein kleines Lebenszeichen,
+  // damit das Backend ein lebendes Fenster von einem toten unterscheiden
+  // kann und notfalls ehrlich anklopft statt schwarz oder weiss zu bleiben
+  // (Einfrieren 2026-12-17). Scheitert der Heartbeat, ist das Fenster fort -
+  // dannruft der Watchdog die MessageBox.
+  setInterval(function(){
+    if (window.__TAURI__ && window.__TAURI__.core) {
+      window.__TAURI__.core.invoke('cs_heartbeat').catch(function(){ /* Fenster fort: Watchdog redet */ });
+    }
+  }, 5000);

@@ -567,6 +567,11 @@ pub fn spotify_laden(
     std::thread::spawn(move || {
         let mut geladen = 0;
         let mut klagen: Vec<String> = Vec::new();
+        // Die Gescheiterten mit ihrer ersten Klage: der Nachlauf gibt ihnen
+        // noch eine Runde (403 und Throttling sind fluechtig - der eine oder
+        // andere Titel geht im zweiten Anlauf ueber die Buehne, User-Test
+        // 2026-12-17 mit der fehlenden Regret-Nummer).
+        let mut missraten: Vec<(SpotifyTitel, String)> = Vec::new();
         for (i, t) in titel.iter().enumerate() {
             let _ = app.emit(
                 "sp-log",
@@ -579,8 +584,32 @@ pub fn spotify_laden(
                 }
                 // Mit Titel-Name, damit die Schlusssammlung nicht anonymous
                 // bleibt - der User soll sehen, welche Nummer fehlt.
-                Err(e) => klagen.push(format!("{} - {}: {e}", t.kuenstler, t.titel)),
+                Err(e) => missraten.push((t.clone(), format!("{} - {}: {e}", t.kuenstler, t.titel))),
             }
+        }
+        // Der Nachlauf: nur die Gescheiterten bekommen noch eine Runde nach
+        // vier Sekunden Atempause; die Geschafften werden nicht doppelt
+        // angefasst. Was auch im Nachlauf bleibt, steht im Urteil.
+        if !missraten.is_empty() {
+            let _ = app.emit(
+                "sp-log",
+                format!(
+                    "Nachlauf: {} Titel noch einmal, nach vier Sekunden Atempause...",
+                    missraten.len()
+                ),
+            );
+            std::thread::sleep(std::time::Duration::from_secs(4));
+            let mut uebrig: Vec<String> = Vec::new();
+            for (t, erste_klage) in missraten {
+                match lade_einzeln(&yt, &werkzeuge, ffmpeg.as_deref(), &ziel, &t) {
+                    Ok(was) => {
+                        geladen += 1;
+                        let _ = app.emit("sp-log", format!("   Nachlauf gelang: {was}"));
+                    }
+                    Err(_) => uebrig.push(erste_klage),
+                }
+            }
+            klagen = uebrig;
         }
         // Das Urteil reist als Daten, nicht als deutscher Fliesstext: das
         // Fenster baut den Satz in seiner Sprache. Der alte Ankerteil im
