@@ -348,7 +348,16 @@ fn lade_einzeln(
         return Ok(format!("{name} lag schon da - übersprungen."));
     }
     let output_vorlage = ziel.join(format!("{name}.%(ext)s")).to_string_lossy().into_owned();
-    let werkzeug_text = werkzeuge.to_string_lossy().into_owned();
+    // --ffmpeg-location muss auf den Ordner mit ffmpeg UND ffprobe zeigen -
+    // nicht zwingend auf den tools-Ordner neben yt-dlp: kommen die Werkzeuge
+    // ueber den PATH, meldete yt-dlp sonst "ffprobe and ffmpeg not found"
+    // (User-Test 2026-12-17). Also: der gefundene ffmpeg-Pfad, notfalls der
+    // tools-Ordner als Rueckfall.
+    let ffmpeg_ordner = ffmpeg
+        .and_then(|p| p.parent())
+        .map(|p| p.to_path_buf())
+        .unwrap_or_else(|| werkzeuge.to_path_buf());
+    let werkzeug_text = ffmpeg_ordner.to_string_lossy().into_owned();
     let download_args: Vec<&str> = vec![
         "-x",
         "--embed-metadata",

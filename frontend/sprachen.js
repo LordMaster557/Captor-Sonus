@@ -34,6 +34,7 @@ var SPRACHEN = {
     sp_umzug_gestartet: 'Spotify-Umzug gestartet ({n} Titel).',
     sp_fertig_ok: 'Fertig: {n} Titel von Spotify übersetzt und geladen.',
     sp_fertig_mix: 'Fertig: {geladen} geladen, {fehl} schlugen fehl: {listen}',
+    sp_fertig_weitere: '… und {n} weitere (stehen im Log).',
     btn_explorer: 'In Explorer öffnen',
     dl_archiv_hinweis: 'Fert geladene Titel merkt sich die App im Zielordner (captor-sonus-archiv.txt) und überspringt sie beim nächsten Lauf - abgebrochene Läufe setzen sauber fort. Die Datei kann jederzeit gelöscht werden, um das Gedächtnis zurückzusetzen.',
     explorer_braucht_ordner: 'Bitte zuerst einen Ordner wählen oder einfügen.',
@@ -180,6 +181,7 @@ var SPRACHEN = {
     editor_zeile_weg: 'Remove row',
     editor_gespeichert: 'Rules and cards saved.',
     sp_fertig_mix: 'Done: {geladen} loaded, {fehl} failed: {listen}',
+    sp_fertig_weitere: '… and {n} more (in the log).',
 
     dl_intro: 'Audio from YouTube in high quality. Paste a link or simply type an album/artist name, confirm the target folder, and start. The target folder is re-confirmed on every start - nothing is hard-wired.',
     dl_label_adresse: 'Address (link) or search term',
@@ -310,6 +312,7 @@ var SPRACHEN = {
     editor_zeile_weg: '删除此行',
     editor_gespeichert: '规则与卡片已保存。',
     sp_fertig_mix: '完成：已加载 {geladen} 首，{fehl} 首失败：{listen}',
+    sp_fertig_weitere: '…还有 {n} 个（见日志）。',
 
     dl_intro: '以高音质从 YouTube 获取音频。粘贴链接，或直接输入专辑/歌手名称，确认目标文件夹后开始。每次启动都会重新确认目标文件夹——没有任何固定写死的设置。',
     dl_label_adresse: '地址（链接）或搜索词',
@@ -440,6 +443,7 @@ var SPRACHEN = {
     editor_zeile_weg: '行を削除',
     editor_gespeichert: 'ルールとカードを保存しました。',
     sp_fertig_mix: '完了：{geladen} 曲を読み込み、{fehl} 曲が失敗：{listen}',
+    sp_fertig_weitere: '…还有 {n} 件（日志里）。',
 
     dl_intro: '高品質なYouTubeオーディオ。リンクを貼り付けるか、アルバム/アーティスト名を直接入力し、保存先フォルダを確認して開始します。保存先フォルダは毎回再確認されます——固定設定はありません。',
     dl_label_adresse: 'アドレス（リンク）または検索語',

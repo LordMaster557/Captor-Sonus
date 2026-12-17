@@ -15,9 +15,6 @@ visual kei = J-Rock
 visual key = J-Rock
 soundtrack = OST
 ost = OST
-# --- neu dazu (Runde 20, auf Zuruf) ---
-# Nackt ohne Vorsatzel: bei einem Interpreten aus der J- oder K-Musik macht das Programm
-# daraus von selbst J-Rock bzw. K-Rock, bei einem westlichen Interpreten bleibt der Name stehen.
 r&b/soul = R&B
 r&b = R&B
 contemporary r&b = R&B
@@ -29,7 +26,6 @@ rock = Rock
 k-pop = K-Pop
 kpop = K-Pop
 korean pop = K-Pop
-# --- Rund um Asien: eigene Ordnerzweige, auf Zuruf (Runde 21) ---
 j rock = J-Rock
 j-rock = J-Rock
 japanese rock = J-Rock
@@ -61,8 +57,6 @@ k pop = K-Pop
 kpop = K-Pop
 k-pop = K-Pop
 korean pop = K-Pop
-
-# --- die westlichen Namen, damit sie in deinen bestehenden Ordnern landen ---
 heavy metal = Heavy Metal
 thrash metal = Heavy Metal
 speed metal = Heavy Metal

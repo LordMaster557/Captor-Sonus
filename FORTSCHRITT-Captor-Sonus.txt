@@ -872,3 +872,25 @@ Suchbegriffe; bei echten Links/Playlists wird die komplette Trackliste gezeigt.
     rgba(7,19,25,.78) unter dem Glas, Blur bleibt.
   * Selektion beruhigt: ::selection auf 40% Akzent statt
     voller Flaeche.
+- 17.12. ~07:22 Uhr - Review-Funde 6-8 (User-Klick- und Download-Test):
+  * Editor-Sicherheit: die Regel-Schluessel mit festen Werten
+    (struktur, album_ebene) sind jetzt Auswahlfelder, die An/
+    Aus-Schluessel (regal_stabil, umbenennen, netz) Checkboxen -
+    ein "zwie" kann nicht mehr durchrutschen; unbekannte
+    Schluessel bleiben Freitext. Zusaetzliches Sicherheitsnetz:
+    vor jedem Speichern liegt eine *.sicherung-Kopie der alten
+    Datei daneben (eine Generation).
+  * Echter Download-Bug gefunden: --ffmpeg-location zeigte auf
+    den tools-Ordner neben yt-dlp; kommen ffmpeg/ffprobe ueber
+    den PATH (bei diesem Rechner: WinGet), meldete yt-dlp fuer
+    jeden Titel "ffprobe and ffmpeg not found". Fix in
+    download.rs und spotify.rs: der Pfad des gefundenen ffmpeg
+    gaelt, tools-Ordner nur als Rueckfall.
+  * Urteil-Zeile gekappt: hochstens drei Fehler im vollen Wort-
+    laut, der Rest als Zaehler mit Log-Verweis (sp_fertig_
+    weitere, vier Sprachen) - eine 34er-Liste in der Status-
+    zeile war nicht mehr lesbar.
+  * Die drei HTTP-403 im User-Test sind voruebergehende
+    YouTube-Sperren Einzelner Titel, kein App-Fehler; ein
+    Spaeter-Lauf bzw. ein yt-dlp-Update im Werkzeuge-Schrank
+    ist die gebuehrliche Antwort.

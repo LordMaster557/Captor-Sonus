@@ -104,13 +104,22 @@
     document.getElementById('editorRegeln').classList.toggle('verborgen', welcher !== 'regeln');
   }
 
+  // Bekannte Regel-Schluessel bekommen gezwungene Kontrollen statt Freitext:
+  // Enumerations werden zu Auswahlfeldern, An/Aus zu einer Checkbox - ein
+  // "zwie" statt "zwei" kann dort nicht mehr passieren (User-Wunsch
+  // 2026-12-17). Unbekannte Schluessel bleiben Textzeilen, damit kuenftige
+  // Schluessel trotzdem funktionieren.
+  var REGEL_AUSWAHL = {
+    struktur: ['genre,kuenstler,album', 'genre,kuenstler', 'kuenstler,album', 'kuenstler'],
+    album_ebene: ['ab zwei', 'wenn vorhanden', 'immer', 'nie']
+  };
+  var REGEL_HAKEN = { regal_stabil: 1, umbenennen: 1, netz: 1 };
+
   // Eine Zeile bauen und an das Pane haengen: links der Name, rechts der
-  // Wert, dazu ein X zum Entfernen. Die Input-Referenzen liegen am Paar,
+  // Wert, dazu ein X zum Entfernen. Die Widget-Referenzen liegen am Paar,
   // damit das Speichern sammeln kann, ohne den Baum neu zu laufen.
   function editorZeileBauen(pane, feld, p){
     var zeile = document.createElement('div'); zeile.className = 'editor-zeile';
-    var l = document.createElement('input'); l.type = 'text'; l.value = p.links || '';
-    var r = document.createElement('input'); r.type = 'text'; r.className = 'rechts'; r.value = p.rechts || '';
     var weg = document.createElement('button'); weg.type = 'button'; weg.className = 'weg';
     weg.textContent = '✕'; weg.title = t('editor_zeile_weg');
     weg.onclick = function(){
@@ -118,10 +127,43 @@
       if (idx >= 0) editorDaten[feld].splice(idx, 1);
       pane.removeChild(zeile);
     };
+    var wahl = feld === 'regeln' ? REGEL_AUSWAHL[p.links] : null;
+    var haken = feld === 'regeln' && !!REGEL_HAKEN[p.links];
+    if (wahl) {
+      var name = document.createElement('input'); name.type = 'text'; name.value = p.links || ''; name.readOnly = true;
+      var s = document.createElement('select'); s.className = 'rechts';
+      wahl.forEach(function(wert){
+        var opt = document.createElement('option'); opt.value = wert; opt.textContent = wert;
+        s.appendChild(opt);
+      });
+      s.value = wahl.includes(p.rechts) ? p.rechts : wahl[0];
+      zeile.appendChild(name); zeile.appendChild(s); zeile.appendChild(weg);
+      pane.appendChild(zeile);
+      p._l = name; p._w = s;
+      return zeile;
+    }
+    if (haken) {
+      var key = document.createElement('input'); key.type = 'text'; key.value = p.links || ''; key.readOnly = true;
+      var c = document.createElement('input'); c.type = 'checkbox'; c.className = 'hak'; c.checked = p.rechts === '1';
+      zeile.appendChild(key); zeile.appendChild(c); zeile.appendChild(weg);
+      pane.appendChild(zeile);
+      p._l = key; p._c = c;
+      return zeile;
+    }
+    var l = document.createElement('input'); l.type = 'text'; l.value = p.links || '';
+    var r = document.createElement('input'); r.type = 'text'; r.className = 'rechts'; r.value = p.rechts || '';
     zeile.appendChild(l); zeile.appendChild(r); zeile.appendChild(weg);
     pane.appendChild(zeile);
     p._l = l; p._r = r;
     return zeile;
+  }
+
+  // Die Urteil-Zeile zeigt hochstens drei Fehler im vollen Wortlaut; der
+  // Rest steht im Log - eine Liste mit 34 Eintraegen in der Statuszeile ist
+  // nicht mehr lesbar (User-Test 2026-12-17).
+  function fehlerKurz(liste){
+    if (liste.length <= 3) { return liste.join(' | '); }
+    return liste.slice(0, 3).join(' | ') + ' ' + t('sp_fertig_weitere', { n: liste.length - 3 });
   }
 
   function editorPaneZeichnen(paneId, feld){
@@ -149,6 +191,8 @@
   async function editorSpeichernJetzt(){
     for (var feld of ['karten', 'pfade', 'regeln']) {
       editorDaten[feld] = editorDaten[feld].map(function(p){
+        if (p._w) { return { links: p.links, rechts: p._w.value }; }
+        if (p._c) { return { links: p.links, rechts: p._c.checked ? '1' : '' }; }
         return { links: (p._l ? p._l.value : p.links || '').trim(),
                  rechts: (p._r ? p._r.value : p.rechts || '').trim() };
       });
@@ -825,7 +869,7 @@
         : t('sp_fertig_mix', {
             geladen: p.geladen,
             fehl: (p.fehler || []).length,
-            listen: (p.fehler || []).join(' | ')
+            listen: fehlerKurz(p.fehler || [])
           });
       logZeileFarbig(log, ok, text);
       log.scrollTop = log.scrollHeight;

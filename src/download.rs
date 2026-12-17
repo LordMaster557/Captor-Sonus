@@ -407,6 +407,15 @@ pub fn laden(
         "yt-dlp wurde nicht gefunden. Lege es in den tools-Ordner neben der App.".to_string()
     })?;
     let ordner_werkzeuge = werkzeug_ordner(&yt);
+    // --ffmpeg-location zeigt auf den Ordner mit ffmpeg UND ffprobe: der
+    // tatsächlich gefundene ffmpeg-Pfad, nicht blind der yt-dlp-Ordner -
+    // sonst meldet yt-dlp "ffprobe and ffmpeg not found", wenn die Werkzeuge
+    // ueber den PATH kommen (User-Test 2026-12-17).
+    let ffmpeg_ordner = finde_werkzeug("ffmpeg.exe")
+        .as_deref()
+        .and_then(|p| p.parent())
+        .map(|p| p.to_path_buf())
+        .unwrap_or_else(|| ordner_werkzeuge.clone());
 
     // Ausgabe in eine Temp-Datei statt in eine Röhre (siehe starte_ausgabe_tailer).
     let ausgabe_pfad = std::env::temp_dir().join("captor-sonus-laden-ausgabe.log");
@@ -438,8 +447,10 @@ pub fn laden(
         .arg("-x")
         .arg("--embed-metadata")
         .args(qualitaet_argumente(&qualitaet))
+        // Wie im Spotify-Bereich: der Ordner mit ffmpeg/ffprobe, nicht blind
+        // der tools-Ordner neben yt-dlp (User-Test 2026-12-17).
         .arg("--ffmpeg-location")
-        .arg(&ordner_werkzeuge)
+        .arg(&ffmpeg_ordner)
         .arg("-o")
         .arg(ziel.join("%(title)s.%(ext)s"))
         .stdout(Stdio::from(ausgabe_datei))

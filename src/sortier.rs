@@ -946,6 +946,15 @@ fn datei_teile(pfad: &std::path::Path) -> (String, Vec<Paar>) {
 /// im UI-Stand. `mit_leerzeichen` unterschiedlich: die Karten- und
 /// Pfad-Dateien leben von " links = rechts ", regeln.txt von "links=rechts".
 fn datei_schreiben(pfad: &std::path::Path, paare: &[Paar], mit_leerzeichen: bool) -> Result<(), String> {
+    // Sicherheitsnetz: vor dem Ueberschreiben liegt eine Kopie des alten
+    // Inhalts daneben (*.sicherung) - eine Generation, bei jedem Speichern
+    // ueberschrieben. Vertippt oder doch zurueckgedacht: die Datei liegt
+    // neben der Originaldatei (User-Wunsch 2026-12-17).
+    if let Ok(alt) = std::fs::read(pfad) {
+        let mut sicherung = pfad.as_os_str().to_os_string();
+        sicherung.push(".sicherung");
+        let _ = std::fs::write(&sicherung, alt);
+    }
     let kopf = datei_teile(pfad).0;
     let mut inhalt = kopf;
     for p in paare {
