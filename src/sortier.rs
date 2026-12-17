@@ -890,7 +890,7 @@ pub fn status(regal: String, stapel: String) -> Result<String, String> {
 
 /// Ein Paar aus einer Daten-Datei: links der Name (aus dem Netz bzw. der
 /// Schluessel), rechts der Wert (Genre-Ordner bzw. Pfad bzw. Einstellung).
-#[derive(serde::Serialize, Clone)]
+#[derive(serde::Serialize, serde::Deserialize, Clone)]
 pub struct Paar {
     pub links: String,
     pub rechts: String,
