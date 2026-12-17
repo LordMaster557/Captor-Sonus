@@ -939,3 +939,13 @@ Suchbegriffe; bei echten Links/Playlists wird die komplette Trackliste gezeigt.
   YouTube-Sperre: yt-dlp-Update im Werkzeuge-Schrank plus
   erneuter Lauf ist die gebuehrliche Antwort - das Archiv
   kostet ihn nichts.
+- 17.12. ~07:55 Uhr - Cover live bestaetigt: der YES-Zweitlauf
+  (2 Titel) meldet "(inkl. Cover)" im Log, und ffprobe zeigt an
+  der frischen Datei stream 1 = mjpeg mit attached_pic=1. Die
+  aelteren Dateien (vor dem Fix) bleiben ohne Cover - Umruesten
+  wuerde ein spaeterer Brocken "Cover nachuesten fuer
+  bestehende Ordner" (iTunes-Suche ohne Key ueber die Tags)
+  sein. Die beiden Restfehler des Album-Laufs (Gurenge 403,
+  Sofia ohne Laufzeit-Treffer) sind voruebergehend: YouTube-
+  Sperre bzw. Suche mit nur 5 Kandidaten - Retry bzw. hoesere
+  Kandidatenzahl als spaetere Idee.
