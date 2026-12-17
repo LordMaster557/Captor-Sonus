@@ -847,3 +847,13 @@ Suchbegriffe; bei echten Links/Playlists wird die komplette Trackliste gezeigt.
   Lesson: Eingefrorenes UI mit Stub-WebView2-Baum = Caches leeren,
   nicht nur neu starten (der bekannte Start-Raceaeussert sich mit
   sechs Kindern aber schwarzem Fenster - andere Heilung: warten).
+- 17.12. ~07:00 Uhr - Klick-Test-Fund: CSPass Inline-Handler tötete:
+  User-Review: Hover leuchtet, Qualitäts-Dropdown geht, aber keiner
+  der Knöpfe reagiert. Diagnose: die am Morgengesetzte strikte CSP
+  (script-src 'self') verbietet neben Inline-Skripten auch Inline-
+  Event-Handler - alle 32 onclick="-Attribute im Markup waren tot,
+  natives UI (select) und CSS-Hover liefen unbeeindruckt weiter.
+  Fix (b516925): Attribute auf data-aktion/data-arg/data-arg2
+  migriert, aktionenVerdrahten() in app.js haengt echte Listener
+  an; CSP bleibt strikt. Die Review-Session hat also gleich ihren
+  ersten echten Fund geliefert - danke fuer den Klick-Test!
