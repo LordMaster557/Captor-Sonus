@@ -833,3 +833,17 @@ Suchbegriffe; bei echten Links/Playlists wird die komplette Trackliste gezeigt.
   Tests 19/19 (neu: Editor-Rundlauf haelt Kopf und Stil).
   Noch nicht live geklickt: Editor-Modal und Cover bei echtem
   Album - das gehoert in die Review-Session mit dem User.
+- 17.12. ~06:56 Uhr - Stoerfall "Eingefrorenes Fenster" geklaert:
+  User-Meldung: nichts anklickbar. Diagnose: ProzessResponding=True,
+  Capture sah normal aus (letzter Frame), aber der WebView2-Baum war
+  ein Stub: ein Kind, null CPU, keine Renderer-Kinder - der Renderer
+  war bei Start tot. Ursache: verdreckte WebView2-Caches aus den
+  vielen kill/restart-Zyklen des Tages. Fix: App beenden, die
+  cache-artigen Unterordner des EBWebView-Profils geleert
+  (Default\Cache, Default\Code Cache, Default\GPUCache, ShaderCache,
+  GrShaderCache, Service-Worker-Caches), neu gestartet -> sechs
+  Kinder, frisches UI. localStorage blieb erhalten, die Sprache
+  also intact.
+  Lesson: Eingefrorenes UI mit Stub-WebView2-Baum = Caches leeren,
+  nicht nur neu starten (der bekannte Start-Raceaeussert sich mit
+  sechs Kindern aber schwarzem Fenster - andere Heilung: warten).
