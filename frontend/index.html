@@ -290,19 +290,19 @@
 
   <div class="koerper">
     <nav class="leiste">
-      <div class="eintrag aktiv" data-bereich="download" onclick="wechsle('download')">
+      <div class="eintrag aktiv" data-bereich="download" data-aktion="wechsle" data-arg="download">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>
         <span data-i18n="nav_yt">YT-Download</span>
       </div>
-      <div class="eintrag" data-bereich="spotify" onclick="wechsle('spotify')">
+      <div class="eintrag" data-bereich="spotify" data-aktion="wechsle" data-arg="spotify">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M7.5 9.5c3-.8 6.2-.5 8.7 1.1"/><path d="M8 12.6c2.5-.6 5-.4 7 .9"/><path d="M8.6 15.5c1.9-.4 3.5-.2 5 .7"/></svg>
         <span data-i18n="nav_spotify">Spotify</span>
       </div>
-      <div class="eintrag" data-bereich="sortieren" onclick="wechsle('sortieren')">
+      <div class="eintrag" data-bereich="sortieren" data-aktion="wechsle" data-arg="sortieren">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>
         <span data-i18n="nav_sort">Sortieren</span>
       </div>
-      <div class="eintrag" data-bereich="werkzeuge" onclick="wechsle('werkzeuge')">
+      <div class="eintrag" data-bereich="werkzeuge" data-aktion="wechsle" data-arg="werkzeuge">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
         <span data-i18n="nav_werkzeuge">Werkzeuge</span>
       </div>
@@ -311,14 +311,14 @@
         <!-- Sprach-Schalter: waehlt die Oberflaechensprache (DE/EN/ZH/JA) und
              merkt sie sich im Browser-Speicher der App. -->
         <div class="look-umschalter" id="sprachUmschalter">
-          <span class="look-knopf" data-sprache="de" onclick="setzeSprache('de')">DE</span>
-          <span class="look-knopf" data-sprache="en" onclick="setzeSprache('en')">EN</span>
-          <span class="look-knopf" data-sprache="zh" onclick="setzeSprache('zh')">中文</span>
-          <span class="look-knopf" data-sprache="ja" onclick="setzeSprache('ja')">日本語</span>
+          <span class="look-knopf" data-sprache="de" data-aktion="setzeSprache" data-arg="de">DE</span>
+          <span class="look-knopf" data-sprache="en" data-aktion="setzeSprache" data-arg="en">EN</span>
+          <span class="look-knopf" data-sprache="zh" data-aktion="setzeSprache" data-arg="zh">中文</span>
+          <span class="look-knopf" data-sprache="ja" data-aktion="setzeSprache" data-arg="ja">日本語</span>
         </div>
         <div class="look-umschalter">
-          <span class="look-knopf aktiv" data-look="klar" onclick="look('klar')" data-i18n="look_klar">Klar</span>
-          <span class="look-knopf" data-look="tinte" onclick="look('tinte')" data-i18n="look_tinte">Tinte</span>
+          <span class="look-knopf aktiv" data-look="klar" data-aktion="look" data-arg="klar" data-i18n="look_klar">Klar</span>
+          <span class="look-knopf" data-look="tinte" data-aktion="look" data-arg="tinte" data-i18n="look_tinte">Tinte</span>
         </div>
       </div>
     </nav>
@@ -334,7 +334,7 @@
           <label><span data-i18n="dl_label_ordner">Zielordner</span>
             <span class="zeile">
               <input id="ordner" type="text" data-i18n-placeholder="dl_ph_ordner" placeholder="z.B. G:\Download\YT-Musik">
-              <button class="start" onclick="ordnerAuswaehlen()" data-i18n="btn_ordner">Ordner waehlen</button>
+              <button class="start" data-aktion="ordnerAuswaehlen" data-i18n="btn_ordner">Ordner waehlen</button>
             </span>
           </label>
           <label><span data-i18n="dl_label_qualitaet">Qualitaet</span>
@@ -345,9 +345,9 @@
             </select>
           </label>
           <div class="knopfzeile">
-            <button id="pruefKnopf" class="start" onclick="pruefeLink()" data-i18n="btn_pruefen">Pruefen</button>
-            <button id="startKnopf" class="start" onclick="startLaden()" data-i18n="btn_start">Download starten</button>
-            <button id="explorerYtKnopf" class="start" onclick="explorerOeffnen('ordner', 'log')" data-i18n="btn_explorer">In Explorer öffnen</button>
+            <button id="pruefKnopf" class="start" data-aktion="pruefeLink" data-i18n="btn_pruefen">Pruefen</button>
+            <button id="startKnopf" class="start" data-aktion="startLaden" data-i18n="btn_start">Download starten</button>
+            <button id="explorerYtKnopf" class="start" data-aktion="explorerOeffnen" data-arg="ordner" data-arg2="log" data-i18n="btn_explorer">In Explorer öffnen</button>
           </div>
         </div>
         <div class="hinweis" data-i18n="dl_archiv_hinweis"></div>
@@ -390,14 +390,14 @@
           <label><span data-i18n="sort_label_stapel">1. Stapel - die unsortierten Dateien (Quelle)</span>
             <span class="zeile">
               <input id="stapel" type="text" data-i18n-placeholder="sort_ph_stapel" placeholder="z.B. D:\Download\YT-Music-Download-Test\Download">
-              <button class="start" onclick="ordnerAuswaehlen('stapel')" data-i18n="btn_waehlen">Waehlen</button>
+              <button class="start" data-aktion="ordnerAuswaehlen" data-arg="stapel" data-i18n="btn_waehlen">Waehlen</button>
             </span>
           </label>
           <div class="pfeil" data-i18n="pfeil">&darr; wird einsortiert nach &darr;</div>
           <label><span data-i18n="sort_label_regal">2. Regal - dein sortiertes Musikregal (Ziel)</span>
             <span class="zeile">
               <input id="regal" type="text" data-i18n-placeholder="sort_ph_regal" placeholder="z.B. D:\Download\YT-Music-Download-Test\Sortiert">
-              <button class="start" onclick="ordnerAuswaehlen('regal')" data-i18n="btn_waehlen">Waehlen</button>
+              <button class="start" data-aktion="ordnerAuswaehlen" data-arg="regal" data-i18n="btn_waehlen">Waehlen</button>
             </span>
           </label>
           <div class="planopt">
@@ -426,14 +426,14 @@
           im Stapel und nennt den Grund. Erst wenn dir der Plan gefaellt, einsortieren - und ein
           Klick auf Rueckgaengig dreht alles zurueck.</div>
           <div class="knopfzeile">
-            <button id="vorschauKnopf" class="start" onclick="zeigeVorschau()" data-i18n="btn_vorschau">Vorschau erstellen</button>
-            <button id="einsortierenKnopf" class="start" onclick="sortiereJetzt()" data-i18n="btn_einsortieren">Einsortieren</button>
-            <button id="rueckgaengigKnopf" class="start" onclick="macheRueckgaengig()" data-i18n="btn_rueckgaengig">Rueckgaengig</button>
+            <button id="vorschauKnopf" class="start" data-aktion="zeigeVorschau" data-i18n="btn_vorschau">Vorschau erstellen</button>
+            <button id="einsortierenKnopf" class="start" data-aktion="sortiereJetzt" data-i18n="btn_einsortieren">Einsortieren</button>
+            <button id="rueckgaengigKnopf" class="start" data-aktion="macheRueckgaengig" data-i18n="btn_rueckgaengig">Rueckgaengig</button>
           </div>
           <div class="knopfzeile">
-            <button id="standKnopf" class="start" onclick="zeigeStand()" data-i18n="btn_stand">Stand anzeigen</button>
-            <button id="merkerKnopf" class="start" onclick="editorOeffnen()" data-i18n="btn_merker">Regeln &amp; Genres</button>
-            <button id="explorerSortKnopf" class="start" onclick="explorerOeffnen('regal', 'sortlog')" data-i18n="btn_explorer">In Explorer öffnen</button>
+            <button id="standKnopf" class="start" data-aktion="zeigeStand" data-i18n="btn_stand">Stand anzeigen</button>
+            <button id="merkerKnopf" class="start" data-aktion="editorOeffnen" data-i18n="btn_merker">Regeln &amp; Genres</button>
+            <button id="explorerSortKnopf" class="start" data-aktion="explorerOeffnen" data-arg="regal" data-arg2="sortlog" data-i18n="btn_explorer">In Explorer öffnen</button>
           </div>
         </div>
         <div id="planZusammenfassung" class="planzaehler"></div>
@@ -452,13 +452,13 @@ https://open.spotify.com/album/..."></textarea>
           <label><span data-i18n="sp_label_ordner">Zielordner (Stapel)</span>
             <span class="zeile">
               <input id="spOrdner" type="text" data-i18n-placeholder="sort_ph_stapel" placeholder="z.B. D:\Download\YT-Music-Download-Test\Download">
-              <button class="start" onclick="ordnerAuswaehlen('spOrdner')" data-i18n="btn_ordner">Ordner waehlen</button>
+              <button class="start" data-aktion="ordnerAuswaehlen" data-arg="spOrdner" data-i18n="btn_ordner">Ordner waehlen</button>
             </span>
           </label>
           <div class="knopfzeile">
-            <button id="spLoesenKnopf" class="start" onclick="spLoesen()" data-i18n="btn_loesen">Aufloesen</button>
-            <button id="spLadenKnopf" class="start" onclick="spLaden()" data-i18n="btn_start">Download starten</button>
-            <button id="explorerSpKnopf" class="start" onclick="explorerOeffnen('spOrdner', 'spLog')" data-i18n="btn_explorer">In Explorer öffnen</button>
+            <button id="spLoesenKnopf" class="start" data-aktion="spLoesen" data-i18n="btn_loesen">Aufloesen</button>
+            <button id="spLadenKnopf" class="start" data-aktion="spLaden" data-i18n="btn_start">Download starten</button>
+            <button id="explorerSpKnopf" class="start" data-aktion="explorerOeffnen" data-arg="spOrdner" data-arg2="spLog" data-i18n="btn_explorer">In Explorer öffnen</button>
           </div>
           <div class="hinweis" data-i18n="hinweis_sp">Keyless, ohne eigenen Spotify-Schluessel: die Embed-Seite traegt
           Titel, Kuenstler, Album und Laufzeit - fuer die Uebersetzung braucht es mehr nicht.
@@ -467,7 +467,7 @@ https://open.spotify.com/album/..."></textarea>
           <label><span data-i18n="sp_label_pruef_ordner">Album-Ordner fuer den Platten-Check</span>
             <span class="zeile">
               <input id="spPruefOrdner" type="text" data-i18n-placeholder="sp_ph_pruef_ordner" placeholder="z.B. D:\Download\YT-Music-Download-Test\Sortiert\OST\...">
-              <button class="start" onclick="spPruefen()" data-i18n="btn_platte_pruefen">Platte pruefen</button>
+              <button class="start" data-aktion="spPruefen" data-i18n="btn_platte_pruefen">Platte pruefen</button>
             </span>
           </label>
         </div>
@@ -485,8 +485,8 @@ https://open.spotify.com/album/..."></textarea>
         <h1><span class="strich"></span><span data-i18n="nav_werkzeuge">Werkzeuge</span></h1>
         <p data-i18n="wt_intro">Zeigt die Staende der Werkzeuge neben der App und prueft yt-dlp gegen die neueste GitHub-Version.</p>
         <div class="knopfzeile">
-          <button id="wtPruefKnopf" class="start" onclick="werkzeugePruefen()" data-i18n="btn_wt_pruefen">Pruefen</button>
-          <button id="wtUpdateKnopf" class="start verborgen" onclick="werkzeugeAktualisieren()" data-i18n="btn_wt_update">Aktualisieren</button>
+          <button id="wtPruefKnopf" class="start" data-aktion="werkzeugePruefen" data-i18n="btn_wt_pruefen">Pruefen</button>
+          <button id="wtUpdateKnopf" class="start verborgen" data-aktion="werkzeugeAktualisieren" data-i18n="btn_wt_update">Aktualisieren</button>
         </div>
         <div id="wtListe" class="wt-liste"></div>
         <div id="wtStatus" class="logstatus verborgen"></div>
@@ -515,9 +515,9 @@ https://open.spotify.com/album/..."></textarea>
     <div class="dialog editor" role="dialog" aria-modal="true">
       <h2 data-i18n="editor_titel">Regeln &amp; Genres</h2>
       <div class="editor-tabs">
-        <button type="button" class="look-knopf aktiv" id="tabKarten" onclick="editorTab('karten')" data-i18n="tab_karten">Genre-Karten</button>
-        <button type="button" class="look-knopf" id="tabPfade" onclick="editorTab('pfade')" data-i18n="tab_pfade">Regal-Pfade</button>
-        <button type="button" class="look-knopf" id="tabRegeln" onclick="editorTab('regeln')" data-i18n="tab_regeln">Regeln</button>
+        <button type="button" class="look-knopf aktiv" id="tabKarten" data-aktion="editorTab" data-arg="karten" data-i18n="tab_karten">Genre-Karten</button>
+        <button type="button" class="look-knopf" id="tabPfade" data-aktion="editorTab" data-arg="pfade" data-i18n="tab_pfade">Regal-Pfade</button>
+        <button type="button" class="look-knopf" id="tabRegeln" data-aktion="editorTab" data-arg="regeln" data-i18n="tab_regeln">Regeln</button>
       </div>
       <p class="editor-hinweis" data-i18n="editor_hinweis"></p>
       <div id="editorKarten" class="editor-pane"></div>

@@ -844,3 +844,24 @@
     if (sortLetzte) { sortPlanZeigen(sortLetzte); }
   };
   applyI18n();
+
+  // CSP-freundliches Wiring: die strikte CSP (script-src 'self') verbietet
+  // Inline-Handler wie onclick="..." im Markup - genau daran haengten
+  // frueher alle Knopf-Aktionen. Deshalb traegt das Markup nur noch
+  // data-aktion (plus optional data-arg / data-arg2), und hier haengt jede
+  // Aktion als echter Listener am Element. Die Funktion steht global im
+  // Fenster, weil app.js ein klassisches Skript ist.
+  function aktionenVerdrahten(){
+    document.querySelectorAll('[data-aktion]').forEach(function(el){
+      el.addEventListener('click', function(){
+        var fn = window[el.dataset.aktion];
+        if (typeof fn !== 'function') { return; }
+        var a1 = el.dataset.arg;
+        var a2 = el.dataset.arg2;
+        if (a2 !== undefined) { fn(a1, a2); }
+        else if (a1 !== undefined) { fn(a1); }
+        else { fn(); }
+      });
+    });
+  }
+  aktionenVerdrahten();
