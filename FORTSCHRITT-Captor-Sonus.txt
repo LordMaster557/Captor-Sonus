@@ -974,3 +974,20 @@ Suchbegriffe; bei echten Links/Playlists wird die komplette Trackliste gezeigt.
   Runde. Vorher-Snapshot-Lektion: der Lauf kann vor dem
   Pruefskript fertig sein - Zeitfenster nicht auf Skriptstart
   setzen, sondern auf die Dateinamen der erwarteten Liste.
+- 17.12. ~08:35 Uhr - Cover-Nachuesten gebaut (User-Wahl):
+  Neues Modul cover.rs mit Command cover_nachuesten(ordner):
+  sammelt rekursiv alle m4a, prueft per ffprobe auf
+  attached_pic, liest bei bedarf die Tags (lese_tags), sucht
+  das Cover ueber die oeffentliche iTunes-Suche (Kuenstler+
+  Album, Rueckfall Kuenstler+Titel; Album-Name gegen den Tag
+  geprueft), hebt die Adresse auf 600x600 und brennt sie mit
+  ffmpeg (-map 0:a -map 1 -disposition:v attached_pic, -c
+  copy) ein. Dateien mit Cover bleiben unangetastet, der Lauf
+  ist gefahrlos wiederholbar; fehlgeschlagenes Einbrennen
+  laesst die Originaldatei unangetastet. Bericht als Daten
+  (geprueft/eingelegt/hatte_schon/nicht_gefunden), Anzeige in
+  der Werkzeuge-Statuszeile mit den ersten 5 Namen.
+  Frontend: Feld + Knopf im Werkzeuge-Bereich (data-aktion-
+  Muster), fuenf neue Schluessel in vier Sprachen.
+  Zwei Tests: Normalisierung fuer den Album-Vergleich und
+  600x600-Hochskalierung der iTunes-Adresse.

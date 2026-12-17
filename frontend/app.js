@@ -916,6 +916,34 @@
   }
   aktionenVerdrahten();
 
+  // "Cover nachuesten": waehlt den Ordner durch und brennt allen m4a-Dateien
+  // ohne Cover das Plattencover ein (iTunes-Suche ueber die Tags, ffmpeg als
+  // attached_pic); Dateien mit Cover bleiben in Ruhe, der Lauf ist deshalb
+  // gefahrlos wiederholbar. Der Bericht steht in der Werkzeuge-Statuszeile.
+  async function wtCoverNachuesten(){
+    var ordner = (document.getElementById('wtCoverOrdner').value || '').trim();
+    var status = document.getElementById('wtStatus');
+    status.classList.remove('verborgen');
+    if (!ordner) {
+      status.textContent = t('explorer_braucht_ordner');
+      return;
+    }
+    status.textContent = t('cover_laueft');
+    try {
+      var b = await window.__TAURI__.core.invoke('cover_nachuesten', { ordner: ordner });
+      var zeile = t('cover_bericht', {
+        geprueft: b.geprueft, eingelegt: b.eingelegt, schon: b.hatte_schon, fehl: b.nicht_gefunden.length
+      });
+      if (b.nicht_gefunden.length) {
+        zeile += '\n' + b.nicht_gefunden.slice(0, 5).join('\n')
+          + (b.nicht_gefunden.length > 5 ? ' …' : '');
+      }
+      status.textContent = zeile;
+    } catch (e) {
+      status.textContent = t('fehler_prefix') + e;
+    }
+  }
+
   // Watchdog-Herzschlag: alle fuenf Sekunden ein kleines Lebenszeichen,
   // damit das Backend ein lebendes Fenster von einem toten unterscheiden
   // kann und notfalls ehrlich anklopft statt schwarz oder weiss zu bleiben

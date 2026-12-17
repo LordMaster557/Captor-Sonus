@@ -504,6 +504,14 @@ https://open.spotify.com/album/..."></textarea>
           <button id="wtPruefKnopf" class="start" data-aktion="werkzeugePruefen" data-i18n="btn_wt_pruefen">Pruefen</button>
           <button id="wtUpdateKnopf" class="start verborgen" data-aktion="werkzeugeAktualisieren" data-i18n="btn_wt_update">Aktualisieren</button>
         </div>
+        <div class="formular">
+          <label><span data-i18n="wt_cover_label">Ordner mit alten Dateien (Regal oder Download)</span>
+            <span class="zeile">
+              <input id="wtCoverOrdner" type="text" data-i18n-placeholder="wt_cover_ph" placeholder="z.B. D:\Download\YT-Music-Download-Test\Sortiert">
+              <button class="start" data-aktion="wtCoverNachuesten" data-i18n="btn_cover_nachuesten">Cover nachrüsten</button>
+            </span>
+          </label>
+        </div>
         <div id="wtListe" class="wt-liste"></div>
         <div id="wtStatus" class="logstatus verborgen"></div>
       </section>
