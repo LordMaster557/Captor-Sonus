@@ -801,3 +801,35 @@ Suchbegriffe; bei echten Links/Playlists wird die komplette Trackliste gezeigt.
   Pakete neu gebaut (portable + source aus dem Tag), Release
   v0.1.1 mit den Notes angelegt; v0.1.0 bleibt als Historie
   stehen. App auf 0.1.1 neu gebaut und gestartet.
+- 17.12. ~06:52 Uhr - v0.2-Sprint (fuenf Punkte, alle gewuenscht):
+  Nach meiner Recherche-Liste (Frontend-Vergleiche: aktueller yt-dlp
+  ist Lifeblood; Presets als Top-Wunsch; Cover-Auto-Einbetten als
+  Standard-Erwartung; MusicBrainz als Meta-Rueckgrat) und deiner
+  Wahl aller fuenf Punkte gebaut:
+  * efcc002 - Download-Archiv/Dedupe: --download-archive im
+    Zielordner, fertig Geladenes wird uebersprungen, Abbruch laeuft
+    sauber fort; Hinweis in vier Sprachen unter dem Formular.
+    Dazu 'In Explorer oeffnen' in YT/Sortieren/Spotify
+    (oeffne_ordner-Command, leere Felder melden sich freundlich).
+  * 9ba90fe - Cover: YT bekommt --embed-thumbnail; der
+    Spotify-Bereich holt das og:image der Embed-Seite (hole_bild)
+    und brennt es mit tagge() als attached_pic ins m4a; scheitert
+    das Cover, laeuft einmal ohne es ueber die Buehne, damit die
+    Tags trotzdem ankommen.
+  * eba75eb - Uebernahme-Schleife: Planzeilen mit Netz-Genre ohne
+    Karte zeigen Feld + Knopf 'Karte anlegen'; ein Klick haengt
+    das Paar an genre-karten.txt (Kommentar-Kopf bleibt), der
+    Plan rechnet neu. Die eigenen Karten werden zur mitwachsenden
+    Datenbank - MusicBrainz als Genre-Quelle bewusst NICHT
+    gebaut: per Album reliable Genre-Daten gibt es dort ohne
+    Key/Scraping nicht; die Uebernahme-Schleife deckt den Wunsch
+    'selbst anlegen oder aus Datenbank' besser ab.
+  * c43e662 + bf6c929 - Regeln-&-Genre-Editor: Knopf oeffnet
+    Modal mit drei Reitern (Genre-Karten, Regal-Pfade, Regeln);
+    editor_laden/editor_speichern erhalten die Kommentar-Koepfe
+    wortwoertlich, unbekannte Schluessel ueberleben mit; zehn
+    neue Schluessel in vier Sprachen; der alte Merker-Knopf ging
+    im Editor auf. bf6c929: Paar braucht Deserialize.
+  Tests 19/19 (neu: Editor-Rundlauf haelt Kopf und Stil).
+  Noch nicht live geklickt: Editor-Modal und Cover bei echtem
+  Album - das gehoert in die Review-Session mit dem User.

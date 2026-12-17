@@ -1196,6 +1196,37 @@ pub fn rueckgaengig() -> Result<String, String> {
 mod tests {
     use super::*;
 
+    // Der Editor darf bei seinem Rundlauf keine Erklaerung verlieren: Kopf
+    // bleibt Kopf, Paare bleiben Paare, und geschrieben wird im Stil der
+    // Datei (Karten mit " = ", regeln ohne).
+    #[test]
+    fn editor_rundlauf_haelt_kopf_und_stil() {
+        let dir = std::env::temp_dir().join("cs-editor-rundlauf-test");
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        let karten_pfad = dir.join("genre-karten.txt");
+        std::fs::write(
+            &karten_pfad,
+            "# Erklaerung eins\n# Erklaerung zwei\n\nj-pop = J-Pop\njrock = J-Rock\n",
+        )
+        .unwrap();
+        let (kopf, paare) = datei_teile(&karten_pfad);
+        assert_eq!(kopf, "# Erklaerung eins\n# Erklaerung zwei\n\n");
+        assert_eq!(paare.len(), 2);
+        assert_eq!(paare[0].links, "j-pop");
+        assert_eq!(paare[0].rechts, "J-Pop");
+        datei_schreiben(&karten_pfad, &paare, true).unwrap();
+        let roh = std::fs::read_to_string(&karten_pfad).unwrap();
+        assert!(roh.starts_with("# Erklaerung eins\n# Erklaerung zwei\n\nj-pop = J-Pop\njrock = J-Rock\n"));
+        // regeln.txt lebt ohne Leerzeichen um das Gleichzeichen:
+        let regeln_pfad = dir.join("regeln.txt");
+        std::fs::write(&regeln_pfad, "# Kopf\nnetz=1\n").unwrap();
+        let (_, regeln) = datei_teile(&regeln_pfad);
+        datei_schreiben(&regeln_pfad, &regeln, false).unwrap();
+        assert_eq!(std::fs::read_to_string(&regeln_pfad).unwrap(), "# Kopf\nnetz=1\n");
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
     #[test]
     fn genre_pfade_ordnet_zu() {
         let regeln = vec![
