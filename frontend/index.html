@@ -186,7 +186,11 @@
     margin-top:14px;background:color-mix(in srgb,var(--accent) 10%,rgba(0,0,0,.30));
     border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:7px;
     padding:6px 12px;font-family:Consolas,monospace;font-size:12px;line-height:1.4;
-    color:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    /* Zeilenumbruch auf Fensterbreite statt Einzeiler mit Austeil-
+       punkt: pip-Meldungen und Pfade sind lang und wurden abges-
+       nitten (User-Review 2026-12-17). overflow-wrap:anywhere bricht
+       auch Pfad-Trenner ohne Leerzeichen. */
+    color:var(--accent);white-space:pre-wrap;overflow-wrap:anywhere;
     display:flex;flex-direction:column;gap:6px;
   }
   /* Die Statuszeile ist fortan ein Balken: Textzeile plus Schiene. Der
