@@ -145,7 +145,7 @@ Captor Sonus ist Open Source unter der [MIT-Lizenz](LICENSE): frei für jeden Zw
 
 <div align="center">
 
-**Captor Sonus v0.1.0 · made with ♥ for people whose music lives on three different shelves**
+**Captor Sonus · made with ♥ for people whose music lives on three different shelves**
 
 Teil unserer Desktop-Audio-Familie — probier auch [Auris](https://github.com/LordMaster557/Auris), den Musik-Player für alles, was Captor Sonus ordnet.
 
