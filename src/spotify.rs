@@ -33,6 +33,10 @@ pub struct SpotifyTitel {
     pub spur: u32,
     pub dauer_sek: u64,
     pub spotify_url: String,
+    /// Cover der Platte (og:image der Embed-Seite); None, wenn keins zu
+    /// finden war. Der Download brennt es dem m4a als Cover-Art ein.
+    #[serde(default)]
+    pub artwork: Option<String>,
 }
 
 /// Was "Aufloesen" zurueckgibt: die Titel plus die Fehler je Link, damit ein
@@ -73,7 +77,7 @@ fn next_data(html: &str) -> Option<serde_json::Value> {
 
 /// Die Embed-Seite eines Tracks/Albums/Playlists holen und die Entity
 // herausziehen - dort steht alles: Name, Interpret, Trackliste, Laufzeiten.
-fn hole_entity(art: &str, id: &str) -> Result<serde_json::Value, String> {
+fn hole_entity(art: &str, id: &str) -> Result<(serde_json::Value, Option<String>), String> {
     let url = format!("https://open.spotify.com/embed/{art}/{id}");
     let agent = ureq::AgentBuilder::new()
         .timeout_connect(Duration::from_secs(10))
@@ -95,7 +99,35 @@ fn hole_entity(art: &str, id: &str) -> Result<serde_json::Value, String> {
         .pointer("/props/pageProps/state/data/entity")
         .cloned()
         .ok_or_else(|| "In den Daten war keine Entity (Track/Album/Playlist).".to_string())?;
-    Ok(entity)
+    // Das Cover: og:image der Embed-Seite ist das Plattencover, das Spotify
+    // selbst in der Vorschau zeigt - robuster als die JSON-Tiefensuche.
+    let marker = "og:image\" content=\"";
+    let cover = html.find(marker).and_then(|pos| {
+        let rest = &html[pos + marker.len()..];
+        let ende = rest.find('"')?;
+        Some(rest[..ende].to_string())
+    });
+    Ok((entity, cover))
+}
+
+/// Das Cover als Bytes: ein GET auf das Bild von i.scdn.co. Scheitern ist
+/// leise erlaubt - ein fehlendes Cover darf den Lauf nicht kaputtmachen.
+fn hole_bild(url: &str) -> Result<Vec<u8>, String> {
+    let agent = ureq::AgentBuilder::new()
+        .timeout_connect(Duration::from_secs(10))
+        .timeout_read(Duration::from_secs(20))
+        .build();
+    let antwort = agent
+        .get(url)
+        .set("User-Agent", USER_AGENT)
+        .call()
+        .map_err(|e| format!("Cover liess sich nicht laden: {e}"))?;
+    let mut bytes = Vec::new();
+    antwort
+        .into_reader()
+        .read_to_end(&mut bytes)
+        .map_err(|e| format!("Cover liess sich nicht lesen: {e}"))?;
+    Ok(bytes)
 }
 
 fn feld(wert: Option<&serde_json::Value>) -> String {
@@ -104,7 +136,13 @@ fn feld(wert: Option<&serde_json::Value>) -> String {
 
 /// Ein Eintrag aus dem JSON (Track oder Listen-Titel) -> SpotifyTitel.
 /// Laufzeit kommt in Millisekunden, bei uns in Sekunden.
-fn titel_aus_json(t: &serde_json::Value, album: String, url: String, spur: u32) -> SpotifyTitel {
+fn titel_aus_json(
+    t: &serde_json::Value,
+    album: String,
+    url: String,
+    spur: u32,
+    artwork: Option<String>,
+) -> SpotifyTitel {
     SpotifyTitel {
         kuenstler: feld(t.get("subtitle")),
         titel: feld(t.get("title")),
@@ -112,6 +150,7 @@ fn titel_aus_json(t: &serde_json::Value, album: String, url: String, spur: u32) 
         spur,
         dauer_sek: t.get("duration").and_then(|v| v.as_u64()).unwrap_or(0) / 1000,
         spotify_url: url,
+        artwork,
     }
 }
 
@@ -119,18 +158,18 @@ fn titel_aus_json(t: &serde_json::Value, album: String, url: String, spur: u32) 
 fn link_zu_titel(link: &str) -> Result<Vec<SpotifyTitel>, String> {
     let (art, id) = link_teile(link)
         .ok_or_else(|| "Das ist kein Spotify-Link (Track, Album oder Playlist).".to_string())?;
-    let entity = hole_entity(&art, &id)?;
+    let (entity, cover) = hole_entity(&art, &id)?;
     let album = feld(entity.get("name"));
     let mut aus = Vec::new();
     if art == "track" {
-        aus.push(titel_aus_json(&entity, album.clone(), link.to_string(), 1));
+        aus.push(titel_aus_json(&entity, album.clone(), link.to_string(), 1, cover));
     } else {
         let liste = entity
             .get("trackList")
             .and_then(|v| v.as_array())
             .ok_or_else(|| "Auf dieser Seite liegen keine Titel.".to_string())?;
         for (i, t) in liste.iter().enumerate() {
-            aus.push(titel_aus_json(t, album.clone(), link.to_string(), (i + 1) as u32));
+            aus.push(titel_aus_json(t, album.clone(), link.to_string(), (i + 1) as u32, cover.clone()));
         }
     }
     Ok(aus)
@@ -336,57 +375,110 @@ fn lade_einzeln(
     }
 
     // 3) Spotify-Tags ueber die YouTube-Tags (ffmpeg, -c copy = kein
-    // Re-Encode, nur Kuvert neu beschriftet).
+    // Re-Encode, nur Kuvert neu beschriftet). Das Cover dazu, wenn es eins
+    // gibt und ffmpeg mitmischt: zweiter Input, als attached_pic gemerket.
     let mut nachweis = format!("{name} (YouTube-Titel: {})", treffer.titel);
+    let art_pfad = match (&t.artwork, ffmpeg) {
+        (Some(url), Some(_)) => {
+            let tmp_art = ziel.join(format!("{name}.art"));
+            hole_bild(url)
+                .ok()
+                .and_then(|bytes| std::fs::write(&tmp_art, bytes).ok())
+                .map(|_| tmp_art)
+        }
+        _ => None,
+    };
     match ffmpeg {
         None => nachweis.push_str(", ohne Nachstanzen (ffmpeg nicht gefunden) - YouTube-Tags bleiben"),
         Some(ff) => {
             let tmp = ziel.join(format!("{name}.tag.m4a"));
-            let mut befehl = Command::new(ff);
-            befehl
-                .args(["-y", "-loglevel", "error", "-nostdin", "-i"])
-                .arg(&endpfad)
-                .arg("-c")
-                .arg("copy");
-            if !t.titel.trim().is_empty() {
-                befehl.args(["-metadata", &format!("title={}", t.titel.trim())]);
-            }
-            if !t.kuenstler.trim().is_empty() {
-                befehl.args(["-metadata", &format!("artist={}", t.kuenstler.trim())]);
-            }
-            if !t.album.trim().is_empty() {
-                befehl.args(["-metadata", &format!("album={}", t.album.trim())]);
-            }
-            // Die Spotify-Nummer als Track-Tag: der Sortierer liest sie spaeter
-            // und bringt die Titel des Albums in genau diese Reihenfolge.
-            if t.spur > 0 {
-                befehl.args(["-metadata", &format!("track={}", t.spur)]);
-            }
-            befehl.arg(&tmp);
-            verberge_fenster(&mut befehl);
-            match befehl.output() {
-                Ok(out) if out.status.success() => {
+            match tagge(ff, &endpfad, &tmp, t, art_pfad.as_deref()) {
+                Ok(()) => {
                     let _ = std::fs::remove_file(&endpfad);
                     match std::fs::rename(&tmp, &endpfad) {
                         Ok(()) => nachweis.push_str(", Tags von Spotify nachgestanzt"),
                         Err(e) => nachweis.push_str(&format!(", Tags ließen sich nicht übernehmen ({e})")),
                     }
+                    if art_pfad.is_some() {
+                        nachweis.push_str(" (inkl. Cover)");
+                    }
                 }
-                Ok(out) => {
+                Err((e, mit_cover)) => {
                     let _ = std::fs::remove_file(&tmp);
-                    nachweis.push_str(&format!(
-                        ", Taggen mit ffmpeg scheiterte: {}",
-                        String::from_utf8_lossy(&out.stderr).trim()
-                    ));
-                }
-                Err(e) => {
-                    let _ = std::fs::remove_file(&tmp);
-                    nachweis.push_str(&format!(", ffmpeg liess sich nicht starten ({e})"));
+                    if mit_cover {
+                        // Das Cover war der Verdächtige: einmal ohne es, damit
+                        // mindestens die Tags ankommen.
+                        match tagge(ff, &endpfad, &tmp, t, None) {
+                            Ok(()) => {
+                                let _ = std::fs::remove_file(&endpfad);
+                                let _ = std::fs::rename(&tmp, &endpfad);
+                                nachweis.push_str(
+                                    ", Tags von Spotify nachgestanzt (Cover liess sich nicht einbetten)",
+                                );
+                            }
+                            Err((_, _)) => nachweis.push_str(&format!(", Taggen mit ffmpeg scheiterte: {e}")),
+                        }
+                    } else {
+                        nachweis.push_str(&format!(", Taggen mit ffmpeg scheiterte: {e}"));
+                    }
                 }
             }
         }
     }
+    if let Some(art) = &art_pfad {
+        let _ = std::fs::remove_file(art);
+    }
     Ok(nachweis)
+}
+
+/// Die Spotify-Tags (und optional das Cover) mit ffmpeg auf die Datei:
+/// -c copy heisst kein Re-Encode, nur das Kuvert neu beschriftet. Das Cover
+/// kommt als zweiter Input und wird als attached_pic gemerkt, damit der
+/// Player das Plattencover zeigt. Im Fehler steht, ob das Cover dabei war -
+/// dann darf der Aufrufer einmal ohne es versuchen.
+fn tagge(
+    ff: &Path,
+    endpfad: &Path,
+    tmp: &Path,
+    t: &SpotifyTitel,
+    art: Option<&Path>,
+) -> Result<(), (String, bool)> {
+    let mut befehl = Command::new(ff);
+    befehl
+        .args(["-y", "-loglevel", "error", "-nostdin", "-i"])
+        .arg(endpfad);
+    let mit_cover = art.is_some();
+    if let Some(art) = art {
+        befehl
+            .arg("-i")
+            .arg(art)
+            .args(["-map", "0:a", "-map", "1", "-disposition:v", "attached_pic"]);
+    }
+    befehl.arg("-c").arg("copy");
+    if !t.titel.trim().is_empty() {
+        befehl.args(["-metadata", &format!("title={}", t.titel.trim())]);
+    }
+    if !t.kuenstler.trim().is_empty() {
+        befehl.args(["-metadata", &format!("artist={}", t.kuenstler.trim())]);
+    }
+    if !t.album.trim().is_empty() {
+        befehl.args(["-metadata", &format!("album={}", t.album.trim())]);
+    }
+    // Die Spotify-Nummer als Track-Tag: der Sortierer liest sie spaeter
+    // und bringt die Titel des Albums in genau diese Reihenfolge.
+    if t.spur > 0 {
+        befehl.args(["-metadata", &format!("track={}", t.spur)]);
+    }
+    befehl.arg(tmp);
+    verberge_fenster(&mut befehl);
+    match befehl.output() {
+        Ok(out) if out.status.success() => Ok(()),
+        Ok(out) => Err((
+            String::from_utf8_lossy(&out.stderr).trim().to_string(),
+            mit_cover,
+        )),
+        Err(e) => Err((format!("ffmpeg liess sich nicht starten ({e})"), mit_cover)),
+    }
 }
 
 /// Der Download-Lauf: arbeitet die angekreuzten Titel der Reihe nach im

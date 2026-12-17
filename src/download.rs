@@ -429,6 +429,9 @@ pub fn laden(
     befehl
         .arg("--download-archive")
         .arg(&archiv_pfad)
+        // Das Video-Thumbnail als Cover mit einbrennen (ffmpeg sitzt dabei):
+        // der Player zeigt dann das echte Bild statt eines schwarzen Rahmens.
+        .arg("--embed-thumbnail")
         // Einzel-Eintraege, die YouTube ablehnt (Premium-only, Regionsperre),
         // sollen den Lauf nicht abbrechen lassen: ueberspringen und weiter.
         .arg("--ignore-errors")
