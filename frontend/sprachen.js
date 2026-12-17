@@ -42,6 +42,7 @@ var SPRACHEN = {
     cover_bericht: '{geprueft} Dateien geprüft: {eingelegt} Cover eingelegt, {schon} hatten schon eins, {fehl} ohne Treffer.',
     wt_kat_tools: 'Werkzeuge & Update',
     wt_kat_cover: 'Fehlende Cover nachpflegen',
+    wt_kat_tools_sub: 'Prueft yt-dlp gegen die neueste GitHub-Version; ffmpeg und ffprobe bleiben Handarbeit.',
     btn_explorer: 'In Explorer öffnen',
     dl_archiv_hinweis: 'Fert geladene Titel merkt sich die App im Zielordner (captor-sonus-archiv.txt) und überspringt sie beim nächsten Lauf - abgebrochene Läufe setzen sauber fort. Die Datei kann jederzeit gelöscht werden, um das Gedächtnis zurückzusetzen.',
     explorer_braucht_ordner: 'Bitte zuerst einen Ordner wählen oder einfügen.',
@@ -196,6 +197,7 @@ var SPRACHEN = {
     cover_bericht: 'Checked {geprueft} files: {eingelegt} covers embedded, {schon} already had one, {fehl} without a match.',
     wt_kat_tools: 'Tools & update',
     wt_kat_cover: 'Refresh missing covers',
+    wt_kat_tools_sub: 'Checks yt-dlp against the newest GitHub release; ffmpeg and ffprobe stay handwork.',
 
     dl_intro: 'Audio from YouTube in high quality. Paste a link or simply type an album/artist name, confirm the target folder, and start. The target folder is re-confirmed on every start - nothing is hard-wired.',
     dl_label_adresse: 'Address (link) or search term',
@@ -334,6 +336,7 @@ var SPRACHEN = {
     cover_bericht: '已检查 {geprueft} 个文件：嵌入 {eingelegt} 个封面，{schon} 个已有封面，{fehl} 个未找到匹配。',
     wt_kat_tools: '工具与更新',
     wt_kat_cover: '补全缺失的封面',
+    wt_kat_tools_sub: '对照最新 GitHub 版本检查 yt-dlp；ffmpeg 与 ffprobe 需手动处理。',
 
     dl_intro: '以高音质从 YouTube 获取音频。粘贴链接，或直接输入专辑/歌手名称，确认目标文件夹后开始。每次启动都会重新确认目标文件夹——没有任何固定写死的设置。',
     dl_label_adresse: '地址（链接）或搜索词',
@@ -472,6 +475,7 @@ var SPRACHEN = {
     cover_bericht: '{geprueft} ファイルを確認：{eingelegt} 件のカバーを埋め込み、{schon} 件は既にあり、{fehl} 件は該当なし。',
     wt_kat_tools: 'ツールと更新',
     wt_kat_cover: '欠けたカバーを揃える',
+    wt_kat_tools_sub: 'yt-dlp を最新の GitHub リリースと比較して確認；ffmpeg と ffprobe は手作業のまま。',
 
     dl_intro: '高品質なYouTubeオーディオ。リンクを貼り付けるか、アルバム/アーティスト名を直接入力し、保存先フォルダを確認して開始します。保存先フォルダは毎回再確認されます——固定設定はありません。',
     dl_label_adresse: 'アドレス（リンク）または検索語',

@@ -139,10 +139,16 @@
     flex:1;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:7px;
     color:var(--text);font:inherit;font-size:12px;padding:5px 9px;outline:none;
   }
-  /* Kategorie-Zeile innerhalb eines Bereichs: kleiner als der Bereichs-
-     titel, aber mit demselben Strich - Ordnung nach Punkten (User-Wunsch
+  /* Kategorien-Karte: jede Kategorie als eigene Glas-Platte mit sichtbarer
+     Ueberschrift - sprechender und optisch ansprechender (User-Review
      2026-12-17 fuer den Werkzeuge-Bereich). */
-  .kater{font-size:15px;font-weight:600;display:flex;align-items:center;gap:10px;margin-top:8px}
+  .kategorie{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:16px 18px;display:flex;flex-direction:column;gap:12px;margin-top:14px;
+  }
+  .kater{font-size:16px;font-weight:600;display:flex;align-items:center;gap:10px}
+  .kater .strich{width:22px;height:3px;border-radius:2px;background:var(--accent)}
+  .kater-sub{font-size:12px;color:var(--muted);line-height:1.5;max-width:60ch}
   /* Auswahlfeld und Checkbox in den Editor-Zeilen (Regel-Schluessel mit
      festen Werten): dunkle Huele wie die Textfelder, Akzent bei der Markierung. */
   .editor-zeile select{
@@ -503,28 +509,34 @@ https://open.spotify.com/album/..."></textarea>
 
       <section id="werkzeuge" class="verborgen">
         <h1><span class="strich"></span><span data-i18n="nav_werkzeuge">Werkzeuge</span></h1>
-        <p data-i18n="wt_intro">Zeigt die Staende der Werkzeuge neben der App und prueft yt-dlp gegen die neueste GitHub-Version.</p>
-        <!-- Kategorie 1: Werkzeuge-Stand und Update (oben, wie besprochen). -->
-        <h2 class="kater"><span class="strich"></span><span data-i18n="wt_kat_tools">Werkzeuge &amp; Update</span></h2>
-        <div class="knopfzeile">
-          <button id="wtPruefKnopf" class="start" data-aktion="werkzeugePruefen" data-i18n="btn_wt_pruefen">Pruefen</button>
-          <button id="wtUpdateKnopf" class="start verborgen" data-aktion="werkzeugeAktualisieren" data-i18n="btn_wt_update">Aktualisieren</button>
+        <!-- Kategorie 1 (oben): die Cover-Pflege als eigene, hervorgehobene
+             Karte - sichtbare Ueberschrift mit Strich (User-Review 2026-12-17). -->
+        <div class="kategorie">
+          <h2 class="kater"><span class="strich"></span><span data-i18n="wt_kat_cover">Fehlende Cover nachpflegen</span></h2>
+          <div class="formular">
+            <label><span data-i18n="wt_cover_label">Ordner mit alten Dateien (Regal oder Download)</span>
+              <span class="zeile">
+                <input id="wtCoverOrdner" type="text" data-i18n-placeholder="wt_cover_ph" placeholder="z.B. D:\Download\YT-Music-Download-Test\Sortiert">
+                <button class="start" data-aktion="wtCoverWaehlen" data-i18n="btn_waehlen">Waehlen</button>
+                <button class="start" data-aktion="wtCoverNachuesten" data-i18n="btn_cover_nachuesten">Cover nachpflegen</button>
+              </span>
+            </label>
+          </div>
+          <div id="coverListe" class="wt-liste verborgen"></div>
+          <div id="coverStatus" class="logstatus verborgen"></div>
         </div>
-        <div id="wtListe" class="wt-liste"></div>
-        <div id="wtStatus" class="logstatus verborgen"></div>
-        <!-- Kategorie 2: die Cover-Pflege, unten mit eigenem Titel. -->
-        <h2 class="kater"><span class="strich"></span><span data-i18n="wt_kat_cover">Fehlende Cover nachpflegen</span></h2>
-        <div class="formular">
-          <label><span data-i18n="wt_cover_label">Ordner mit alten Dateien (Regal oder Download)</span>
-            <span class="zeile">
-              <input id="wtCoverOrdner" type="text" data-i18n-placeholder="wt_cover_ph" placeholder="z.B. D:\Download\YT-Music-Download-Test\Sortiert">
-              <button class="start" data-aktion="wtCoverWaehlen" data-i18n="btn_waehlen">Waehlen</button>
-              <button class="start" data-aktion="wtCoverNachuesten" data-i18n="btn_cover_nachuesten">Cover nachpflegen</button>
-            </span>
-          </label>
+        <!-- Kategorie 2 (unten): der Update-Check fuer yt-dlp; ffmpeg und
+             ffprobe bleiben Handarbeit (User-Review 2026-12-17). -->
+        <div class="kategorie">
+          <h2 class="kater"><span class="strich"></span><span data-i18n="wt_kat_tools">Werkzeuge &amp; Update</span></h2>
+          <p class="kater-sub" data-i18n="wt_kat_tools_sub">Prueft yt-dlp gegen die neueste GitHub-Version; ffmpeg und ffprobe bleiben Handarbeit.</p>
+          <div class="knopfzeile">
+            <button id="wtPruefKnopf" class="start" data-aktion="werkzeugePruefen" data-i18n="btn_wt_pruefen">Pruefen</button>
+            <button id="wtUpdateKnopf" class="start verborgen" data-aktion="werkzeugeAktualisieren" data-i18n="btn_wt_update">Aktualisieren</button>
+          </div>
+          <div id="wtListe" class="wt-liste"></div>
+          <div id="wtStatus" class="logstatus verborgen"></div>
         </div>
-        <div id="coverListe" class="wt-liste verborgen"></div>
-        <div id="coverStatus" class="logstatus verborgen"></div>
       </section>
 
     </main>
