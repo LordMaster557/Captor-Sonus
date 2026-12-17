@@ -992,3 +992,22 @@ Suchbegriffe; bei echten Links/Playlists wird die komplette Trackliste gezeigt.
   Zwei Tests: Normalisierung fuer den Album-Vergleich und
   600x600-Hochskalierung der iTunes-Adresse.
 - 17.12. ~08:45 Uhr - Wortlaut: der Knopf heisst jetzt "Cover nachpflegen" (User-Wunsch; EN "Refresh covers", ZH "更新封面", JA "カバーを更新"). Technik bleibt: cover_nachuesten.
+- 17.12. ~08:30 Uhr - Nachpflege-Umbau nach dem Stoerfall:
+  * Ursache des Ansehens: cover_nachuesten lief SYNCHRON; ein
+    Dauerlauf ueber 132 Dateien hungerte die WebView2-
+    Nachrichtenpumpe, der Herzschlag wurde still, der Watchdog
+    schlug anhagend an (das MessageBox-Fenster war der Watchdog
+    bei der Arbeit, kein Absturz der App-Logik).
+  * Umbau: Pruefung bleibt synchron (Ordner/Werkzeuge), die
+    Arbeit laeuft jetzt im Hintergrund-Thread und meldet sich
+    zeilenweise ueber cover-log (eine Zeile pro Datei: Check-
+    Zeichen, Punkt fuer hatte-schon, Ruf fuer Fehler samt
+    Grund), das Urteil als cover-fertig. Frontend: Zeilenliste
+    unter der Statuszeile (wt-liste), Urteil in der Status-
+    zeile - die lange Einzeiler-Zeile ist fort.
+  * Ordner-Auswahl-Knopf (Waehlen) neben dem Feld, wie in den
+    anderen Bereichen.
+  * Gegenpruefung der Laufs vom Vormittag per ffprobe: 132
+    Dateien, 122 mit Cover, 10 ohne Treffer (NIER-Remix-Titel
+    mit ver.1.22474487139-Suffix, fuer die hat iTunes kein
+    Album) - deckt sich mit dem App-Bericht.

@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use serde::Serialize;
+use tauri::Emitter;
 
 use crate::download::{finde_werkzeug, verberge_fenster};
 use crate::sortier::lese_tags;
@@ -158,80 +159,100 @@ fn sammle(ordner: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
+/// Der Nachpflege-Lauf: Pruefung sofort (Ordner und Werkzeuge muessen da
+/// sein), die eigentliche Arbeit - pro Datei pruefen, suchen, einbrennen -
+/// laeuft im Hintergrund und meldet sich zeilenweise ueber cover-log; das
+/// Urteil kommt am Ende als cover-fertig. Grund fuer den Thread: ein
+/// synchroner Dauerlauf hungert die WebView2-Nachrichtenpumpe, der
+/// Herzschlag wurde still und der Watchdog schlug an (User-Stoerfall
+/// 2026-12-17 mit 132 Dateien).
 #[tauri::command]
-pub fn cover_nachuesten(ordner: String) -> Result<CoverBericht, String> {
+pub fn cover_nachuesten(app: tauri::AppHandle, ordner: String) -> Result<u32, String> {
     let ziel = PathBuf::from(ordner.trim());
     if !ziel.exists() {
         return Err(format!("Dieser Ordner existiert nicht: {}", ziel.display()));
     }
-    let ffprobe = finde_werkzeug("ffprobe.exe")
-        .ok_or_else(|| "ffprobe wurde nicht gefunden. Lege es in den tools-Ordner neben der App.".to_string())?;
-    let ffmpeg = finde_werkzeug("ffmpeg.exe")
-        .ok_or_else(|| "ffmpeg wurde nicht gefunden. Lege es in den tools-Ordner neben der App.".to_string())?;
+    let ffprobe = finde_werkzeug("ffprobe.exe").ok_or_else(|| {
+        "ffprobe wurde nicht gefunden. Lege es in den tools-Ordner neben der App.".to_string()
+    })?;
+    let ffmpeg = finde_werkzeug("ffmpeg.exe").ok_or_else(|| {
+        "ffmpeg wurde nicht gefunden. Lege es in den tools-Ordner neben der App.".to_string()
+    })?;
     let mut dateien = Vec::new();
     sammle(&ziel, &mut dateien);
-    let mut ber = CoverBericht {
-        geprueft: 0,
-        eingelegt: 0,
-        hatte_schon: 0,
-        nicht_gefunden: Vec::new(),
-    };
-    for d in &dateien {
-        ber.geprueft += 1;
-        let name = d
-            .file_name()
-            .map(|x| x.to_string_lossy().into_owned())
-            .unwrap_or_else(|| "?".into());
-        if hat_cover(&ffprobe, d) {
-            ber.hatte_schon += 1;
-            continue;
-        }
-        let tags = match lese_tags(d) {
-            Some(t) => t,
-            None => {
-                ber.nicht_gefunden.push(name);
+    let anzahl = dateien.len() as u32;
+    std::thread::spawn(move || {
+        let mut ber = CoverBericht {
+            geprueft: 0,
+            eingelegt: 0,
+            hatte_schon: 0,
+            nicht_gefunden: Vec::new(),
+        };
+        for d in &dateien {
+            ber.geprueft += 1;
+            let name = d
+                .file_name()
+                .map(|x| x.to_string_lossy().into_owned())
+                .unwrap_or_else(|| "?".into());
+            if hat_cover(&ffprobe, d) {
+                ber.hatte_schon += 1;
+                let _ = app.emit("cover-log", format!("· {name} (hatte schon eins)"));
                 continue;
             }
-        };
-        let Some(url) = cover_url(&tags.kuenstler, &tags.album, &tags.titel) else {
-            ber.nicht_gefunden.push(name);
-            continue;
-        };
-        let Ok(bytes) = hole_bild(&url) else {
-            ber.nicht_gefunden.push(name);
-            continue;
-        };
-        let art_pfad = std::env::temp_dir().join(format!("cs-cover-{}.img", std::process::id()));
-        if std::fs::write(&art_pfad, &bytes).is_err() {
-            ber.nicht_gefunden.push(name);
-            continue;
-        }
-        // Einbrennen wie beim Download: zweiter Input, attached_pic, -c copy
-        // (kein Re-Encode). Schiegt das einbrennen, zaehlt die Datei als
-        // nicht gefunden - die Originaldatei bleibt unangetastet.
-        let tmp = d.with_extension("cover.m4a");
-        let mut befehl = Command::new(&ffmpeg);
-        verberge_fenster(&mut befehl);
-        befehl
-            .args(["-y", "-loglevel", "error", "-nostdin", "-i"])
-            .arg(d)
-            .arg("-i")
-            .arg(&art_pfad)
-            .args(["-map", "0:a", "-map", "1", "-c", "copy", "-disposition:v", "attached_pic"])
-            .arg(&tmp);
-        let gelang = befehl.output().map(|o| o.status.success()).unwrap_or(false);
-        let _ = std::fs::remove_file(&art_pfad);
-        if gelang {
-            let _ = std::fs::remove_file(d);
-            if std::fs::rename(&tmp, d).is_ok() {
-                ber.eingelegt += 1;
+            let tags = match lese_tags(d) {
+                Some(t) => t,
+                None => {
+                    ber.nicht_gefunden.push(name.clone());
+                    let _ = app.emit("cover-log", format!("! {name} (keine Tags gelesen)"));
+                    continue;
+                }
+            };
+            let Some(url) = cover_url(&tags.kuenstler, &tags.album, &tags.titel) else {
+                ber.nicht_gefunden.push(name.clone());
+                let _ = app.emit("cover-log", format!("! {name} (kein Cover gefunden)"));
+                continue;
+            };
+            let Ok(bytes) = hole_bild(&url) else {
+                ber.nicht_gefunden.push(name.clone());
+                let _ = app.emit("cover-log", format!("! {name} (Bild nicht ladbar)"));
+                continue;
+            };
+            let art_pfad = std::env::temp_dir().join(format!("cs-cover-{}.img", std::process::id()));
+            if std::fs::write(&art_pfad, &bytes).is_err() {
+                ber.nicht_gefunden.push(name.clone());
+                let _ = app.emit("cover-log", format!("! {name} (Temp-Datei)"));
                 continue;
             }
+            // Einbrennen wie beim Download: zweiter Input, attached_pic, -c
+            // copy (kein Re-Encode). Schiegt das Einbrennen, zaehlt die Datei
+            // als nicht gefunden - die Originaldatei bleibt unangetastet.
+            let tmp = d.with_extension("cover.m4a");
+            let mut befehl = Command::new(&ffmpeg);
+            verberge_fenster(&mut befehl);
+            befehl
+                .args(["-y", "-loglevel", "error", "-nostdin", "-i"])
+                .arg(d)
+                .arg("-i")
+                .arg(&art_pfad)
+                .args(["-map", "0:a", "-map", "1", "-c", "copy", "-disposition:v", "attached_pic"])
+                .arg(&tmp);
+            let gelang = befehl.output().map(|o| o.status.success()).unwrap_or(false);
+            let _ = std::fs::remove_file(&art_pfad);
+            if gelang {
+                let _ = std::fs::remove_file(d);
+                if std::fs::rename(&tmp, d).is_ok() {
+                    ber.eingelegt += 1;
+                    let _ = app.emit("cover-log", format!("✓ {name}"));
+                    continue;
+                }
+            }
+            let _ = std::fs::remove_file(&tmp);
+            ber.nicht_gefunden.push(format!("{name} (einbrennen fehlgeschlagen)"));
+            let _ = app.emit("cover-log", format!("! {name} (Einbrennen fehlgeschlagen)"));
         }
-        let _ = std::fs::remove_file(&tmp);
-        ber.nicht_gefunden.push(format!("{name} (einbrennen fehlgeschlagen)"));
-    }
-    Ok(ber)
+        let _ = app.emit("cover-fertig", ber);
+    });
+    Ok(anzahl)
 }
 
 #[cfg(test)]

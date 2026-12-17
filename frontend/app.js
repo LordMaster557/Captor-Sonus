@@ -923,25 +923,46 @@
   async function wtCoverNachuesten(){
     var ordner = (document.getElementById('wtCoverOrdner').value || '').trim();
     var status = document.getElementById('wtStatus');
+    var liste = document.getElementById('coverListe');
     status.classList.remove('verborgen');
     if (!ordner) {
       status.textContent = t('explorer_braucht_ordner');
       return;
     }
+    liste.innerHTML = '';
+    liste.classList.remove('verborgen');
     status.textContent = t('cover_laueft');
     try {
-      var b = await window.__TAURI__.core.invoke('cover_nachuesten', { ordner: ordner });
-      var zeile = t('cover_bericht', {
-        geprueft: b.geprueft, eingelegt: b.eingelegt, schon: b.hatte_schon, fehl: b.nicht_gefunden.length
-      });
-      if (b.nicht_gefunden.length) {
-        zeile += '\n' + b.nicht_gefunden.slice(0, 5).join('\n')
-          + (b.nicht_gefunden.length > 5 ? ' …' : '');
-      }
-      status.textContent = zeile;
+      // Der Command kommt sofort zurueck; die Zeilen und das Urteil reisen
+      // als Ereignisse ein (Hintergrund-Thread, siehe cover.rs).
+      var anzahl = await window.__TAURI__.core.invoke('cover_nachuesten', { ordner: ordner });
+      status.textContent = t('cover_laueft') + ' (' + anzahl + ')';
     } catch (e) {
       status.textContent = t('fehler_prefix') + e;
     }
+  }
+
+  // Der zeilenweise Bericht aus dem Hintergrund-Lauf: eine Zeile pro Datei in
+  // der Liste, das Urteil am Ende in der Statuszeile. Eine lange Einzeiler-
+  // Zeile war unlesbar (User-Feedback 2026-12-17).
+  if (window.__TAURI__ && window.__TAURI__.event) {
+    window.__TAURI__.event.listen('cover-log', function(ev){
+      var liste = document.getElementById('coverListe');
+      var z = document.createElement('div');
+      z.textContent = String(ev.payload);
+      liste.appendChild(z);
+      liste.scrollTop = liste.scrollHeight;
+    });
+    window.__TAURI__.event.listen('cover-fertig', function(ev){
+      var b = ev.payload || {};
+      document.getElementById('wtStatus').textContent = t('cover_bericht', {
+        geprueft: b.geprueft, eingelegt: b.eingelegt, schon: b.hatte_schon, fehl: b.nicht_gefunden.length
+      });
+    });
+  }
+
+  function wtCoverWaehlen(){
+    ordnerAuswaehlen('wtCoverOrdner');
   }
 
   // Watchdog-Herzschlag: alle fuenf Sekunden ein kleines Lebenszeichen,
