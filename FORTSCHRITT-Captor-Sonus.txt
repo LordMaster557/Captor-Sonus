@@ -925,3 +925,17 @@ Suchbegriffe; bei echten Links/Playlists wird die komplette Trackliste gezeigt.
   dem Index genommen: die Regel-Dateien sind persoenliche
   Konfiguration und bleiben lokal; check-ignore bestaetigt
   jetzt den Treffer, ls-files daten ist leer.
+- 17.12. ~07:44 Uhr - Cover-Fund nach User-Download:
+  Der Zweitlauf brachte 33/34 Titel (der ffmpeg-Pfad-Fix wirkt,
+  Archiv liess die 33 ueberspringen), aber ffprobe zeigte an den
+  m4a nur eine Audio-Spur: das Cover fehlte. Ursache: die
+  Embed-Seite traegt kein og:image mehr; das Cover steht als
+  <img> auf image-cdn-fa.spotifycdn.com (Head-Test: 200,
+  image/jpeg). Fix in hole_entity: dreistufige Kette og:image
+  -> JSON-Entity-Bildfelder -> erste rohe Bild-Adresse im HTML
+  (erstes_bild_in, beide CDN-Marken). Damit brennt tagge() das
+  Plattencover wieder als attached_pic ein.
+  Die letzte 403-Nummer (Gurenge) ist eine voruebergehende
+  YouTube-Sperre: yt-dlp-Update im Werkzeuge-Schrank plus
+  erneuter Lauf ist die gebuehrliche Antwort - das Archiv
+  kostet ihn nichts.

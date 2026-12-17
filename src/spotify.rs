@@ -99,19 +99,59 @@ fn hole_entity(art: &str, id: &str) -> Result<(serde_json::Value, Option<String>
         .pointer("/props/pageProps/state/data/entity")
         .cloned()
         .ok_or_else(|| "In den Daten war keine Entity (Track/Album/Playlist).".to_string())?;
-    // Das Cover: og:image der Embed-Seite ist das Plattencover, das Spotify
-    // selbst in der Vorschau zeigt - robuster als die JSON-Tiefensuche.
+    // Das Cover in drei Stufen: erst das og:image der Embed-Seite, dann die
+    // Bildfelder der JSON-Entity, dann die erste rohe Bild-Adresse im HTML
+    // (image-cdn-fa.spotifycdn.com bzw. i.scdn.co). Der User-Test vom
+    // 2026-12-17 zeigte: die Embed-Seite traegt kein og:image mehr, das
+    // Cover steht als <img> im Markup - ohne die Stufen bleibt das m4a
+    // ohne Plattencover.
     let marker = "og:image\" content=\"";
-    let cover = html.find(marker).and_then(|pos| {
+    let aus_html = html.find(marker).and_then(|pos| {
         let rest = &html[pos + marker.len()..];
         let ende = rest.find('"')?;
         Some(rest[..ende].to_string())
     });
+    let aus_json = entity
+        .get("imageUrl")
+        .and_then(|v| v.as_str())
+        .map(|s| s.to_string())
+        .or_else(|| {
+            entity
+                .get("image")
+                .and_then(|v| v.as_array())
+                .and_then(|a| a.first())
+                .and_then(|v| {
+                    v.get("url")
+                        .and_then(|u| u.as_str())
+                        .or_else(|| v.as_str())
+                })
+                .map(|s| s.to_string())
+        });
+    let cover = aus_html.or(aus_json).or_else(|| erstes_bild_in(&html));
     Ok((entity, cover))
 }
 
-/// Das Cover als Bytes: ein GET auf das Bild von i.scdn.co. Scheitern ist
-/// leise erlaubt - ein fehlendes Cover darf den Lauf nicht kaputtmachen.
+/// Die erste rohe Bild-Adresse im HTML: Spotify haelt das Cover inzwischen
+/// auf image-cdn-fa.spotifycdn.com (frueher i.scdn.co) - beide Marken werden
+/// gesucht, die Adresse laeuft bis zum naechsten Anfuehrungszeichen.
+fn erstes_bild_in(html: &str) -> Option<String> {
+    for marke in ["https://image-cdn", "https://i.scdn.co"] {
+        if let Some(pos) = html.find(marke) {
+            let rest = &html[pos..];
+            if let Some(ende) = rest.find('"') {
+                let url = &rest[..ende];
+                if url.len() > marke.len() + 8 {
+                    return Some(url.to_string());
+                }
+            }
+        }
+    }
+    None
+}
+
+/// Das Cover als Bytes: ein GET auf das Bild von image-cdn bzw. i.scdn.co.
+/// Scheitern ist leise erlaubt - ein fehlendes Cover darf den Lauf nicht
+/// kaputtmachen.
 fn hole_bild(url: &str) -> Result<Vec<u8>, String> {
     let agent = ureq::AgentBuilder::new()
         .timeout_connect(Duration::from_secs(10))
