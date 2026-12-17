@@ -922,7 +922,7 @@
   // gefahrlos wiederholbar. Der Bericht steht in der Werkzeuge-Statuszeile.
   async function wtCoverNachuesten(){
     var ordner = (document.getElementById('wtCoverOrdner').value || '').trim();
-    var status = document.getElementById('wtStatus');
+    var status = document.getElementById('coverStatus');
     var liste = document.getElementById('coverListe');
     status.classList.remove('verborgen');
     if (!ordner) {
@@ -955,7 +955,7 @@
     });
     window.__TAURI__.event.listen('cover-fertig', function(ev){
       var b = ev.payload || {};
-      document.getElementById('wtStatus').textContent = t('cover_bericht', {
+      document.getElementById('coverStatus').textContent = t('cover_bericht', {
         geprueft: b.geprueft, eingelegt: b.eingelegt, schon: b.hatte_schon, fehl: b.nicht_gefunden.length
       });
     });

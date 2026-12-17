@@ -40,6 +40,8 @@ var SPRACHEN = {
     btn_cover_nachuesten: 'Cover nachpflegen',
     cover_laueft: 'Suche fehlende Cover und brenne sie ein… (Dateien mit Cover bleiben in Ruhe)',
     cover_bericht: '{geprueft} Dateien geprüft: {eingelegt} Cover eingelegt, {schon} hatten schon eins, {fehl} ohne Treffer.',
+    wt_kat_tools: 'Werkzeuge & Update',
+    wt_kat_cover: 'Fehlende Cover nachpflegen',
     btn_explorer: 'In Explorer öffnen',
     dl_archiv_hinweis: 'Fert geladene Titel merkt sich die App im Zielordner (captor-sonus-archiv.txt) und überspringt sie beim nächsten Lauf - abgebrochene Läufe setzen sauber fort. Die Datei kann jederzeit gelöscht werden, um das Gedächtnis zurückzusetzen.',
     explorer_braucht_ordner: 'Bitte zuerst einen Ordner wählen oder einfügen.',
@@ -192,6 +194,8 @@ var SPRACHEN = {
     btn_cover_nachuesten: 'Refresh covers',
     cover_laueft: 'Looking for missing covers and embedding them… (files that already have one are left alone)',
     cover_bericht: 'Checked {geprueft} files: {eingelegt} covers embedded, {schon} already had one, {fehl} without a match.',
+    wt_kat_tools: 'Tools & update',
+    wt_kat_cover: 'Refresh missing covers',
 
     dl_intro: 'Audio from YouTube in high quality. Paste a link or simply type an album/artist name, confirm the target folder, and start. The target folder is re-confirmed on every start - nothing is hard-wired.',
     dl_label_adresse: 'Address (link) or search term',
@@ -328,6 +332,8 @@ var SPRACHEN = {
     btn_cover_nachuesten: '更新封面',
     cover_laueft: '正在查找缺失的封面并嵌入…（已有封面的文件保持不动）',
     cover_bericht: '已检查 {geprueft} 个文件：嵌入 {eingelegt} 个封面，{schon} 个已有封面，{fehl} 个未找到匹配。',
+    wt_kat_tools: '工具与更新',
+    wt_kat_cover: '补全缺失的封面',
 
     dl_intro: '以高音质从 YouTube 获取音频。粘贴链接，或直接输入专辑/歌手名称，确认目标文件夹后开始。每次启动都会重新确认目标文件夹——没有任何固定写死的设置。',
     dl_label_adresse: '地址（链接）或搜索词',
@@ -464,6 +470,8 @@ var SPRACHEN = {
     btn_cover_nachuesten: 'カバーを更新',
     cover_laueft: '欠けているカバーを探して埋め込み中…（既にあるファイルはそのまま）',
     cover_bericht: '{geprueft} ファイルを確認：{eingelegt} 件のカバーを埋め込み、{schon} 件は既にあり、{fehl} 件は該当なし。',
+    wt_kat_tools: 'ツールと更新',
+    wt_kat_cover: '欠けたカバーを揃える',
 
     dl_intro: '高品質なYouTubeオーディオ。リンクを貼り付けるか、アルバム/アーティスト名を直接入力し、保存先フォルダを確認して開始します。保存先フォルダは毎回再確認されます——固定設定はありません。',
     dl_label_adresse: 'アドレス（リンク）または検索語',

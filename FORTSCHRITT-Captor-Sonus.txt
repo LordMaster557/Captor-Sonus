@@ -1011,3 +1011,4 @@ Suchbegriffe; bei echten Links/Playlists wird die komplette Trackliste gezeigt.
     Dateien, 122 mit Cover, 10 ohne Treffer (NIER-Remix-Titel
     mit ver.1.22474487139-Suffix, fuer die hat iTunes kein
     Album) - deckt sich mit dem App-Bericht.
+- 17.12. ~08:55 Uhr - Werkzeuge in Kategorien: oben "Werkzeuge & Update" (Pruefen/Aktualisieren + Staende-Liste + wtStatus), unten "Fehlende Cover nachpflegen" mit eigenem Titel (Kategorie-Zeile im Haus-Look: kleiner als der Bereichstitel, gleicher Strich), Feld + Waehlen + Knopf, Zeilen-Liste und eigene Statuszeile (coverStatus) - die Werkzeuge-Meldungen bleiben bei wtStatus. Vier Sprachen fuer die beiden Kategorien.
