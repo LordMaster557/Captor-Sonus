@@ -13,5 +13,9 @@
 # alte Bau-Logs (die Chronik lebt in FORTSCHRITT-Captor-Sonus.txt)
 *.log
 build-log.txt
-build-release-log.txtdaten/
+build-release-log.txt
+
+# Persoenliche Regel-Konfiguration (eigene Pfade, eigene Karten, eigene
+# Merker) bleibt lokal; die portable Zip shippingt Default-Dateien mit.
+/daten/
 

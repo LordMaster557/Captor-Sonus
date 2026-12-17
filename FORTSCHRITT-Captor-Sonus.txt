@@ -916,3 +916,12 @@ Suchbegriffe; bei echten Links/Playlists wird die komplette Trackliste gezeigt.
   mit, Source-User bauen ihre ueber den Editor auf. Alte
   Historien behalten die alten Dateien - wie bei der Mail:
   oeffentliche Historien bau ich nicht um.
+- 17.12. ~07:36 Uhr - Gitignore-Nebensache gerichtet: der
+  Anhang "daten/" war mangels abschliessendem Zeilenumbruch in
+  der alten Datei an "build-release-log.txt" kleben geblieben
+  und hat deshalb nicht gegriffen; git add -A hatte die
+  Untracking-Vorgaenge dadurch rueckgaengig gemacht. Zeile
+  sauber gesetzt (mit Erklaerungskommentar), daten erneut aus
+  dem Index genommen: die Regel-Dateien sind persoenliche
+  Konfiguration und bleiben lokal; check-ignore bestaetigt
+  jetzt den Treffer, ls-files daten ist leer.
