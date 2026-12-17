@@ -34,6 +34,9 @@ var SPRACHEN = {
     sp_umzug_gestartet: 'Spotify-Umzug gestartet ({n} Titel).',
     sp_fertig_ok: 'Fertig: {n} Titel von Spotify übersetzt und geladen.',
     sp_fertig_mix: 'Fertig: {geladen} geladen, {fehl} schlugen fehl: {listen}',
+    btn_explorer: 'In Explorer öffnen',
+    dl_archiv_hinweis: 'Fert geladene Titel merkt sich die App im Zielordner (captor-sonus-archiv.txt) und überspringt sie beim nächsten Lauf - abgebrochene Läufe setzen sauber fort. Die Datei kann jederzeit gelöscht werden, um das Gedächtnis zurückzusetzen.',
+    explorer_braucht_ordner: 'Bitte zuerst einen Ordner wählen oder einfügen.',
 
     dl_intro: 'Ton von YouTube in hoher Qualität. Link einfügen oder einfach Album-/Künstler-Namen eintippen, Zielordner bestätigen, starten. Der Zielordner wird bei jedem Start neu bestätigt - nichts ist fest eingebaut.',
     dl_label_adresse: 'Adresse (Link) oder Suchbegriff',
@@ -147,6 +150,9 @@ var SPRACHEN = {
     sort_zusammenfassung: '{alle} files in the pile - {um} move, {blieben} stay.',
     sp_umzug_gestartet: 'Spotify run started ({n} titles).',
     sp_fertig_ok: 'Done: {n} titles translated from Spotify and loaded.',
+    btn_explorer: 'Open in Explorer',
+    dl_archiv_hinweis: 'The app remembers finished titles in the target folder (captor-sonus-archiv.txt) and skips them next run - aborted runs resume cleanly. Delete the file anytime to reset the memory.',
+    explorer_braucht_ordner: 'Please choose or paste a folder first.',
     sp_fertig_mix: 'Done: {geladen} loaded, {fehl} failed: {listen}',
 
     dl_intro: 'Audio from YouTube in high quality. Paste a link or simply type an album/artist name, confirm the target folder, and start. The target folder is re-confirmed on every start - nothing is hard-wired.',
@@ -261,6 +267,9 @@ var SPRACHEN = {
     sort_zusammenfassung: '堆里共 {alle} 个文件——{um} 个移动，{blieben} 个留下。',
     sp_umzug_gestartet: 'Spotify 转移已启动（{n} 首）。',
     sp_fertig_ok: '完成：已从 Spotify 翻译并加载 {n} 首。',
+    btn_explorer: '在资源管理器中打开',
+    dl_archiv_hinweis: '应用会在目标文件夹记住已完成的曲目（captor-sonus-archiv.txt），下次运行自动跳过——中断的运行可干净续传。随时删除该文件即可重置记忆。',
+    explorer_braucht_ordner: '请先选择或粘贴一个文件夹。',
     sp_fertig_mix: '完成：已加载 {geladen} 首，{fehl} 首失败：{listen}',
 
     dl_intro: '以高音质从 YouTube 获取音频。粘贴链接，或直接输入专辑/歌手名称，确认目标文件夹后开始。每次启动都会重新确认目标文件夹——没有任何固定写死的设置。',
@@ -375,6 +384,9 @@ var SPRACHEN = {
     sort_zusammenfassung: 'スタンプ内ファイル {alle} 件——{um} 件移動、{blieben} 件残留。',
     sp_umzug_gestartet: 'Spotify 移行を開始しました（{n} 曲）。',
     sp_fertig_ok: '完了：Spotify から翻訳して {n} 曲を読み込みました。',
+    btn_explorer: 'エクスプローラーで開く',
+    dl_archiv_hinweis: '完了した曲はアプリが対象フォルダ（captor-sonus-archiv.txt）に記憶し、次回の実行でスキップします——中断した実行もきれいに再開します。ファイルを削除すれば記憶はリセットされます。',
+    explorer_braucht_ordner: 'まずフォルダを選択または貼り付けしてください。',
     sp_fertig_mix: '完了：{geladen} 曲を読み込み、{fehl} 曲が失敗：{listen}',
 
     dl_intro: '高品質なYouTubeオーディオ。リンクを貼り付けるか、アルバム/アーティスト名を直接入力し、保存先フォルダを確認して開始します。保存先フォルダは毎回再確認されます——固定設定はありません。',

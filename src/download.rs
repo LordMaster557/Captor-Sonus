@@ -333,6 +333,23 @@ fn starte_ausgabe_tailer(
     });
 }
 
+// "In Explorer oeffnen": der Ordner eines Bereichs in Windows Explorer
+// oeffnen. Geprueft wird nur die Existenz - was Explorer danach macht, ist
+// seinerseits Sache. Ein leer oder ungueltiger Pfad ist ein freundlicher
+// Fehler, kein Absturz.
+#[tauri::command]
+pub fn oeffne_ordner(pfad: String) -> Result<(), String> {
+    let p = PathBuf::from(pfad.trim());
+    if p.as_os_str().is_empty() || !p.exists() {
+        return Err("Der Ordner existiert nicht (oder wurde noch nicht gewaehlt).".into());
+    }
+    Command::new("explorer.exe")
+        .arg(&p)
+        .spawn()
+        .map_err(|e| format!("Explorer liess sich nicht starten: {e}"))?;
+    Ok(())
+}
+
 // Adressen als yt-dlp-Argumente: alles, was mit "-" beginnt, deutet yt-dlp
 // als Option (--exec eingeschlossen, Sicherheits-Check 2026-12-13). Eine
 // solche Zeichenkette wird als Adresse abgelehnt, damit fremder Text nie
@@ -401,8 +418,17 @@ pub fn laden(
     let fehler_datei = std::fs::File::create(&fehler_pfad)
         .map_err(|e| format!("Die Fehler-Datei ließ sich nicht anlegen: {e}"))?;
 
+    // Dedupe und Fortsetzung: yt-dlp merkt jeden erfolgreich geladenen Titel in
+    // dieser Datei und ueberspringt ihn in spaeteren Laeufen - abgebrochene
+    // Laeufe holen damit nur noch den Rest nach. Die Datei liegt im Zielordner,
+    // wandert mit ihm und kann jederzeit geloescht werden, um das Gedaechtnis
+    // zurueckzusetzen. (Nicht im Pruefen-Modus: dort soll alles sichtbar sein.)
+    let archiv_pfad = ziel.join("captor-sonus-archiv.txt");
+
     let mut befehl = Command::new(&yt);
     befehl
+        .arg("--download-archive")
+        .arg(&archiv_pfad)
         // Einzel-Eintraege, die YouTube ablehnt (Premium-only, Regionsperre),
         // sollen den Lauf nicht abbrechen lassen: ueberspringen und weiter.
         .arg("--ignore-errors")

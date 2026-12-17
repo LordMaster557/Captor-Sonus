@@ -322,8 +322,10 @@
           <div class="knopfzeile">
             <button id="pruefKnopf" class="start" onclick="pruefeLink()" data-i18n="btn_pruefen">Pruefen</button>
             <button id="startKnopf" class="start" onclick="startLaden()" data-i18n="btn_start">Download starten</button>
+            <button id="explorerYtKnopf" class="start" onclick="explorerOeffnen('ordner', 'log')" data-i18n="btn_explorer">In Explorer öffnen</button>
           </div>
         </div>
+        <div class="hinweis" data-i18n="dl_archiv_hinweis"></div>
         <div id="logstatus" class="logstatus verborgen">
           <div class="balken-text" id="logstatusText"></div>
           <div class="balken-schiene"><div class="balken" id="logBalken"></div></div>
@@ -406,6 +408,7 @@
           <div class="knopfzeile">
             <button id="standKnopf" class="start" onclick="zeigeStand()" data-i18n="btn_stand">Stand anzeigen</button>
             <button id="merkerKnopf" class="start" onclick="zeigeMerker()" data-i18n="btn_merker">Regeln &amp; Merker</button>
+            <button id="explorerSortKnopf" class="start" onclick="explorerOeffnen('regal', 'sortlog')" data-i18n="btn_explorer">In Explorer öffnen</button>
           </div>
         </div>
         <div id="planZusammenfassung" class="planzaehler"></div>
@@ -430,6 +433,7 @@ https://open.spotify.com/album/..."></textarea>
           <div class="knopfzeile">
             <button id="spLoesenKnopf" class="start" onclick="spLoesen()" data-i18n="btn_loesen">Aufloesen</button>
             <button id="spLadenKnopf" class="start" onclick="spLaden()" data-i18n="btn_start">Download starten</button>
+            <button id="explorerSpKnopf" class="start" onclick="explorerOeffnen('spOrdner', 'spLog')" data-i18n="btn_explorer">In Explorer öffnen</button>
           </div>
           <div class="hinweis" data-i18n="hinweis_sp">Keyless, ohne eigenen Spotify-Schluessel: die Embed-Seite traegt
           Titel, Kuenstler, Album und Laufzeit - fuer die Uebersetzung braucht es mehr nicht.

@@ -86,6 +86,22 @@
       log.textContent = t('fehler_prefix') + e + '\n';
     }
   }
+  // "In Explorer oeffnen": der Ordner des jeweiligen Bereichs in Windows
+  // Explorer oeffnen. Das Backend prueft die Existenz; leere Felder und
+  // Fehler melden sich freundlich im Log des Bereichs.
+  async function explorerOeffnen(feldId, logId){
+    var pfad = (document.getElementById(feldId).value || '').trim();
+    var log = document.getElementById(logId);
+    if (!pfad) {
+      log.textContent = t('explorer_braucht_ordner') + '\n';
+      return;
+    }
+    try {
+      await window.__TAURI__.core.invoke('oeffne_ordner', { pfad: pfad });
+    } catch (e) {
+      log.textContent = t('fehler_prefix') + e + '\n';
+    }
+  }
   // Phase 3: die Einstellungen aus regeln.txt in die Maske holen.
   async function ladeEinstellungen(){
     try {
