@@ -963,3 +963,14 @@ Suchbegriffe; bei echten Links/Playlists wird die komplette Trackliste gezeigt.
     (zweisprachig, kein neues Crate). Kein Fenster mehr = Thread
     geht raus. Motivation: die zwei Einfrier-Vorfaelle vom
     2026-12-17 (schwarz/weiss, Klicks tot).
+- 17.12. ~08:20 Uhr - Prueflauf "In tiefem Fall" (zweites Album):
+  Vollstaendig bestanden: 10/10 Titel im Regal unter
+  Sortiert\Musik\Rock\L'ame Immortelle\In tiefem Fall (der
+  User hatte zusaetzlich einsortiert), Cover auf allen zehn
+  Dateien, Track-Tags 1-10 korrekt, Album-Tag ueberall,
+  Laufzeiten bis auf Der Fluch (-17s) und Healer (+7s) im
+  Raster - beide innerhalb der Toleranz max(10%, 6s).
+  Der Lauf kam ohne Fehler aus, der Nachlauf brauchte keine
+  Runde. Vorher-Snapshot-Lektion: der Lauf kann vor dem
+  Pruefskript fertig sein - Zeitfenster nicht auf Skriptstart
+  setzen, sondern auf die Dateinamen der erwarteten Liste.
