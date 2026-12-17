@@ -10,6 +10,7 @@ mod spotify;
 mod werkzeuge;
 
 use std::sync::atomic::{AtomicU64, Ordering};
+use tauri::Manager;
 
 /// Das Lebenszeichen des Fensters: app.js meldet alle fuenf Sekunden per
 /// cs_heartbeat, hier zaehlt die Uhr mit. Steht der Wert still, ist der
@@ -60,7 +61,7 @@ fn starte_watchdog(app: tauri::AppHandle) {
                 continue;
             }
             // Kein Fenster mehr: es gibt nichts anzuklopfen, Thread darf raus.
-            if app.webview_windows().is_empty() {
+            if app.get_webview_window("main").is_none() {
                 break;
             }
             let jetzt = std::time::SystemTime::now()
