@@ -126,6 +126,12 @@
   .filt.aktiv{color:#04121a;background:var(--accent);border-color:var(--accent);font-weight:600}
   .filt.preset{border-color:color-mix(in srgb,var(--accent) 55%,transparent);color:var(--text)}
   .zeilenlabel{font-size:11px;color:var(--muted);align-self:center;margin-right:2px}
+  /* Die Karte-anlegen-Zeile unter Planzeilen mit Netz-Genre ohne Karte. */
+  .p-karte{display:flex;gap:6px;margin-top:6px;align-items:center}
+  .p-karte input{
+    flex:1;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:7px;
+    color:var(--text);font:inherit;font-size:12px;padding:5px 9px;outline:none;
+  }
   html[data-look="tinte"] .filt.aktiv{color:#140818}
   .verborgen{display:none!important}
 

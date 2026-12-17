@@ -888,6 +888,33 @@ pub fn status(regal: String, stapel: String) -> Result<String, String> {
     Ok(out)
 }
 
+// "Karte anlegen": ein Genre, das das Netz brachte und noch keine Karte
+// hatte, bekommt mit einem Klick eine: das Paar wandert an genre-karten.txt
+// (Der Kommentar-Kopf bleibt, wie er ist), und der naechste Plan rechnet
+// ueber die Karte, statt wieder bei der Netz-Frage zu landen. So waechst
+// das eigene Regal-Wissen Zeile fuer Zeile - die Karten sind die Datenbank.
+#[tauri::command]
+pub fn karte_anlegen(netz_name: String, genre_ordner: String) -> Result<(), String> {
+    let links = netz_name.trim().to_lowercase();
+    let rechts = genre_ordner.trim().to_string();
+    if links.is_empty() || rechts.is_empty() {
+        return Err(
+            "Bitte beide Felder ausfuellen: den Namen aus dem Netz und den Genre-Ordner.".into(),
+        );
+    }
+    let ordner = merker_ordner()
+        .ok_or_else(|| "Die Regeln- und Merker-Dateien wurden nicht gefunden.".to_string())?;
+    let pfad = ordner.join("genre-karten.txt");
+    let mut inhalt = std::fs::read_to_string(&pfad).unwrap_or_default();
+    if !inhalt.is_empty() && !inhalt.ends_with('\n') {
+        inhalt.push('\n');
+    }
+    inhalt.push_str(&format!("{links} = {rechts}\n"));
+    std::fs::write(&pfad, inhalt)
+        .map_err(|e| format!("Die Karte liess sich nicht schreiben: {e}"))?;
+    Ok(())
+}
+
 #[tauri::command]
 pub fn merker() -> Result<String, String> {
     let ordner = merker_ordner()

@@ -37,6 +37,9 @@ var SPRACHEN = {
     btn_explorer: 'In Explorer öffnen',
     dl_archiv_hinweis: 'Fert geladene Titel merkt sich die App im Zielordner (captor-sonus-archiv.txt) und überspringt sie beim nächsten Lauf - abgebrochene Läufe setzen sauber fort. Die Datei kann jederzeit gelöscht werden, um das Gedächtnis zurückzusetzen.',
     explorer_braucht_ordner: 'Bitte zuerst einen Ordner wählen oder einfügen.',
+    btn_karte_anlegen: 'Karte anlegen',
+    karte_ph_ordner: 'Genre-Ordner in deinem Regal',
+    karte_angelegt: 'Karte angelegt: {n} = {g} - der nächste Plan rechnet über die Karte.',
 
     dl_intro: 'Ton von YouTube in hoher Qualität. Link einfügen oder einfach Album-/Künstler-Namen eintippen, Zielordner bestätigen, starten. Der Zielordner wird bei jedem Start neu bestätigt - nichts ist fest eingebaut.',
     dl_label_adresse: 'Adresse (Link) oder Suchbegriff',
@@ -153,6 +156,9 @@ var SPRACHEN = {
     btn_explorer: 'Open in Explorer',
     dl_archiv_hinweis: 'The app remembers finished titles in the target folder (captor-sonus-archiv.txt) and skips them next run - aborted runs resume cleanly. Delete the file anytime to reset the memory.',
     explorer_braucht_ordner: 'Please choose or paste a folder first.',
+    btn_karte_anlegen: 'Create card',
+    karte_ph_ordner: 'Genre folder in your shelf',
+    karte_angelegt: 'Card created: {n} = {g} - the next plan goes through the card.',
     sp_fertig_mix: 'Done: {geladen} loaded, {fehl} failed: {listen}',
 
     dl_intro: 'Audio from YouTube in high quality. Paste a link or simply type an album/artist name, confirm the target folder, and start. The target folder is re-confirmed on every start - nothing is hard-wired.',
@@ -270,6 +276,9 @@ var SPRACHEN = {
     btn_explorer: '在资源管理器中打开',
     dl_archiv_hinweis: '应用会在目标文件夹记住已完成的曲目（captor-sonus-archiv.txt），下次运行自动跳过——中断的运行可干净续传。随时删除该文件即可重置记忆。',
     explorer_braucht_ordner: '请先选择或粘贴一个文件夹。',
+    btn_karte_anlegen: '创建卡片',
+    karte_ph_ordner: '书架上的 Genre 文件夹',
+    karte_angelegt: '卡片已创建：{n} = {g}——下次计划将走这张卡片。',
     sp_fertig_mix: '完成：已加载 {geladen} 首，{fehl} 首失败：{listen}',
 
     dl_intro: '以高音质从 YouTube 获取音频。粘贴链接，或直接输入专辑/歌手名称，确认目标文件夹后开始。每次启动都会重新确认目标文件夹——没有任何固定写死的设置。',
@@ -387,6 +396,9 @@ var SPRACHEN = {
     btn_explorer: 'エクスプローラーで開く',
     dl_archiv_hinweis: '完了した曲はアプリが対象フォルダ（captor-sonus-archiv.txt）に記憶し、次回の実行でスキップします——中断した実行もきれいに再開します。ファイルを削除すれば記憶はリセットされます。',
     explorer_braucht_ordner: 'まずフォルダを選択または貼り付けしてください。',
+    btn_karte_anlegen: 'カードを作成',
+    karte_ph_ordner: '棚内のジャンルフォルダ',
+    karte_angelegt: 'カードを作成しました：{n} = {g}——次のプランはカードを経由します。',
     sp_fertig_mix: '完了：{geladen} 曲を読み込み、{fehl} 曲が失敗：{listen}',
 
     dl_intro: '高品質なYouTubeオーディオ。リンクを貼り付けるか、アルバム/アーティスト名を直接入力し、保存先フォルダを確認して開始します。保存先フォルダは毎回再確認されます——固定設定はありません。',

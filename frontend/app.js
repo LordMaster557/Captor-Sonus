@@ -180,6 +180,28 @@
         p.textContent = '→ ' + z.ziel;
         d.appendChild(p);
       }
+      // Genre aus dem Netz ohne Karte: ein Klick macht daraus eine Karte,
+      // damit der naechste Plan ueber das eigene Regal-Wissen rechnet.
+      if (z.grund === 'sort_herkunft_netz_neu') {
+        var kbox = document.createElement('div'); kbox.className = 'p-karte';
+        var kin = document.createElement('input'); kin.type = 'text';
+        kin.value = z.grund_g || '';
+        kin.placeholder = t('karte_ph_ordner');
+        var kbtn = document.createElement('button'); kbtn.type = 'button'; kbtn.className = 'filt';
+        kbtn.textContent = t('btn_karte_anlegen');
+        kbtn.onclick = async function(){
+          try {
+            await window.__TAURI__.core.invoke('karte_anlegen',
+              { netzName: z.grund_g || '', genreOrdner: kin.value });
+            sortStatus(t('karte_angelegt', { n: (z.grund_g || '').toLowerCase(), g: kin.value }));
+            await zeigeVorschau();
+          } catch (e2) {
+            sortStatus(t('fehler_prefix') + e2);
+          }
+        };
+        kbox.appendChild(kin); kbox.appendChild(kbtn);
+        d.appendChild(kbox);
+      }
       liste.appendChild(d);
     });
     if (!zeilen.length) {
