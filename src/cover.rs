@@ -16,7 +16,7 @@ use crate::sortier::lese_tags;
 
 /// Was der Lauf am Ende zaehlt: geprueft, eingelegt, hatte-schon-Cover und
 /// die Namen dessen, was keine Adresse gefunden hat.
-#[derive(Serialize)]
+#[derive(Serialize, Clone)]
 pub struct CoverBericht {
     pub geprueft: u32,
     pub eingelegt: u32,
