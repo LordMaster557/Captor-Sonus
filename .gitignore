@@ -13,4 +13,5 @@
 # alte Bau-Logs (die Chronik lebt in FORTSCHRITT-Captor-Sonus.txt)
 *.log
 build-log.txt
-build-release-log.txt
+build-release-log.txtdaten/
+

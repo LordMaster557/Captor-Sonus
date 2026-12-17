@@ -890,110 +890,115 @@ pub fn status(regal: String, stapel: String) -> Result<String, String> {
 
 /// Ein Paar aus einer Daten-Datei: links der Name (aus dem Netz bzw. der
 /// Schluessel), rechts der Wert (Genre-Ordner bzw. Pfad bzw. Einstellung).
+/// `kommentar` traegt die Kommentare und leeren Zeilen, die in der
+/// Originaldatei direkt vor dem Paar standen - Abschnitts-Hinweise wie
+/// "Runde 20, auf Zuruf" ueberleben so das Speichern; sie sind einmal
+/// verloren gegangen (User-Verlust 2026-12-17).
 #[derive(serde::Serialize, serde::Deserialize, Clone)]
 pub struct Paar {
+    #[serde(default)]
+    pub kommentar: String,
     pub links: String,
     pub rechts: String,
 }
 
-/// Alles, was der Editor brauche: die drei Dateien als Zeilen plus ihre
-/// Kommentar-Koepfe, damit beim Schreiben nichts von der Erklaerung
-/// verloren geht.
-#[derive(serde::Serialize)]
-pub struct EditorInhalt {
-    pub karten: Vec<Paar>,
-    pub pfade: Vec<Paar>,
-    pub regeln: Vec<Paar>,
+/// Eine Datei in Editor-Form: die Zeilen (mit ihren vorausgehenden
+/// Kommentaren) plus alles, was nach der letzten Zeile stand.
+#[derive(serde::Serialize, serde::Deserialize)]
+pub struct Datei {
+    pub zeilen: Vec<Paar>,
+    pub nachweis: String,
 }
 
-/// Eine Datei in Kommentar-Kopf (Zeilen vor dem ersten Inhalt, inklusive
-/// leerer Zeilen und Raute-Zeilen dazwischen am Anfang) und Paare teilen.
-/// Zeilen hinter dem ersten Inhalt, die kein '=' haben, fallen raus - die
-/// gibt es in unseren Daten-Dateien nicht, und wenn doch, soll der Editor
-/// sie nicht verschlucken, sondern sichtbar machen: sie tauchen als Paar
-/// mit leerem rechts auf.
-fn datei_teile(pfad: &std::path::Path) -> (String, Vec<Paar>) {
+/// Alles, was der Editor brauche: die drei Dateien in Editor-Form.
+#[derive(serde::Serialize)]
+pub struct EditorInhalt {
+    pub karten: Datei,
+    pub pfade: Datei,
+    pub regeln: Datei,
+}
+
+/// Eine Datei in Zeilen und Kommentar-Puffer teilen: jeder Kommentar und
+/// jede leere Zeile wird gepuffert und wandert zum naechsten Paar - oder in
+/// den Nachweis, wenn hinter dem letzten Paar nichts mehr kommt.
+fn datei_teile(pfad: &std::path::Path) -> (Vec<Paar>, String) {
     let roh = std::fs::read_to_string(pfad).unwrap_or_default();
-    let mut kopf = String::new();
+    let mut kommentar = String::new();
     let mut paare = Vec::new();
-    let mut im_kopf = true;
     for zeile in roh.lines() {
         let z = zeile.trim();
-        if im_kopf && (z.is_empty() || z.starts_with('#')) {
-            kopf.push_str(zeile);
-            kopf.push('\n');
-            continue;
-        }
-        im_kopf = false;
         if z.is_empty() || z.starts_with('#') {
+            kommentar.push_str(zeile);
+            kommentar.push('\n');
             continue;
         }
         match z.split_once('=') {
             Some((l, r)) => paare.push(Paar {
+                kommentar: std::mem::take(&mut kommentar),
                 links: l.trim().to_string(),
                 rechts: r.trim().to_string(),
             }),
             None => paare.push(Paar {
+                kommentar: std::mem::take(&mut kommentar),
                 links: z.to_string(),
                 rechts: String::new(),
             }),
         }
     }
-    (kopf, paare)
+    (paare, kommentar)
 }
 
-/// Datei schreiben: Kommentar-Kopf bleibt wie er war, dahinter die Paare
-/// im UI-Stand. `mit_leerzeichen` unterschiedlich: die Karten- und
-/// Pfad-Dateien leben von " links = rechts ", regeln.txt von "links=rechts".
-fn datei_schreiben(pfad: &std::path::Path, paare: &[Paar], mit_leerzeichen: bool) -> Result<(), String> {
-    // Sicherheitsnetz: vor dem Ueberschreiben liegt eine Kopie des alten
-    // Inhalts daneben (*.sicherung) - eine Generation, bei jedem Speichern
-    // ueberschrieben. Vertippt oder doch zurueckgedacht: die Datei liegt
-    // neben der Originaldatei (User-Wunsch 2026-12-17).
+/// Eine Datei in Editor-Form schreiben: Kommentare vor ihrem Paar, die
+/// Paare im Stil der Datei (`mit_leerzeichen`: Karten und Pfade leben von
+/// " links = rechts ", regeln.txt von "links=rechts"), der Nachweis am Ende.
+/// Vor dem Ueberschreiben liegt eine *.sicherung-Kopie des alten Inhalts
+/// daneben - eine Generation, bei jedem Speichern ueberschrieben
+/// (User-Wunsch 2026-12-17).
+fn datei_schreiben(
+    pfad: &std::path::Path,
+    datei: &Datei,
+    mit_leerzeichen: bool,
+) -> Result<(), String> {
     if let Ok(alt) = std::fs::read(pfad) {
         let mut sicherung = pfad.as_os_str().to_os_string();
         sicherung.push(".sicherung");
         let _ = std::fs::write(&sicherung, alt);
     }
-    let kopf = datei_teile(pfad).0;
-    let mut inhalt = kopf;
-    for p in paare {
+    let mut inhalt = String::new();
+    for p in &datei.zeilen {
         if p.links.trim().is_empty() {
             continue;
         }
+        inhalt.push_str(&p.kommentar);
         if mit_leerzeichen {
             inhalt.push_str(&format!("{} = {}\n", p.links.trim(), p.rechts.trim()));
         } else {
             inhalt.push_str(&format!("{}={}\n", p.links.trim(), p.rechts.trim()));
         }
     }
+    inhalt.push_str(&datei.nachweis);
     std::fs::write(pfad, inhalt).map_err(|e| format!("{} schreiben: {e}", pfad.display()))
 }
 
-/// Der Editor-Ladevorgang: drei Dateien, drei Zeilenlisten. Fehlt eine
-/// Datei, kommt einfach eine leere Liste - anlegen kann sie der Editor.
+/// Der Editor-Ladevorgang: drei Dateien in Editor-Form. Fehlt eine Datei,
+/// kommt einfach eine leere Liste - anlegen kann sie der Editor.
 #[tauri::command]
 pub fn editor_laden() -> Result<EditorInhalt, String> {
     let ordner = merker_ordner()
         .ok_or_else(|| "Die Regeln- und Merker-Dateien wurden nicht gefunden.".to_string())?;
-    let (_kopf_karten, karten) = datei_teile(&ordner.join("genre-karten.txt"));
-    let (_kopf_pfade, pfade) = datei_teile(&ordner.join("genre-pfade.txt"));
-    let (_kopf_regeln, regeln) = datei_teile(&ordner.join("regeln.txt"));
-    Ok(EditorInhalt {
-        karten,
-        pfade,
-        regeln,
-    })
+    let (zeilen, nachweis) = datei_teile(&ordner.join("genre-karten.txt"));
+    let karten = Datei { zeilen, nachweis };
+    let (zeilen, nachweis) = datei_teile(&ordner.join("genre-pfade.txt"));
+    let pfade = Datei { zeilen, nachweis };
+    let (zeilen, nachweis) = datei_teile(&ordner.join("regeln.txt"));
+    let regeln = Datei { zeilen, nachweis };
+    Ok(EditorInhalt { karten, pfade, regeln })
 }
 
-/// Der Editor-Speichervorgang: schreibt die drei Dateien im UI-Stand,
-/// jeweils mit ihrem erhaltenen Kommentar-Kopf.
+/// Der Editor-Speichervorgang: schreibt die drei Dateien in Editor-Form,
+/// jede mit ihren Kommentaren an ihren Platz.
 #[tauri::command]
-pub fn editor_speichern(
-    karten: Vec<Paar>,
-    pfade: Vec<Paar>,
-    regeln: Vec<Paar>,
-) -> Result<(), String> {
+pub fn editor_speichern(karten: Datei, pfade: Datei, regeln: Datei) -> Result<(), String> {
     let ordner = merker_ordner()
         .ok_or_else(|| "Die Regeln- und Merker-Dateien wurden nicht gefunden.".to_string())?;
     datei_schreiben(&ordner.join("genre-karten.txt"), &karten, true)?;
@@ -1205,33 +1210,37 @@ pub fn rueckgaengig() -> Result<String, String> {
 mod tests {
     use super::*;
 
-    // Der Editor darf bei seinem Rundlauf keine Erklaerung verlieren: Kopf
-    // bleibt Kopf, Paare bleiben Paare, und geschrieben wird im Stil der
-    // Datei (Karten mit " = ", regeln ohne).
+    // Der Editor darf bei seinem Rundlauf keine Erklaerung verlieren - auch
+    // nicht die Kommentare ZWISCHEN den Paaren (ein Verlust ist passiert,
+    // 2026-12-17) - und schreibt im Stil der Datei (Karten mit " = ",
+    // regeln ohne Leerzeichen).
     #[test]
-    fn editor_rundlauf_haelt_kopf_und_stil() {
+    fn editor_rundlauf_haelt_kommentare_und_stil() {
         let dir = std::env::temp_dir().join("cs-editor-rundlauf-test");
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         let karten_pfad = dir.join("genre-karten.txt");
         std::fs::write(
             &karten_pfad,
-            "# Erklaerung eins\n# Erklaerung zwei\n\nj-pop = J-Pop\njrock = J-Rock\n",
+            "# Erklaerung eins\n\nj-pop = J-Pop\n# Abschnitt zur Mitte\njrock = J-Rock\n# Nachweis am Ende\n",
         )
         .unwrap();
-        let (kopf, paare) = datei_teile(&karten_pfad);
-        assert_eq!(kopf, "# Erklaerung eins\n# Erklaerung zwei\n\n");
-        assert_eq!(paare.len(), 2);
-        assert_eq!(paare[0].links, "j-pop");
-        assert_eq!(paare[0].rechts, "J-Pop");
-        datei_schreiben(&karten_pfad, &paare, true).unwrap();
+        let (zeilen, nachweis) = datei_teile(&karten_pfad);
+        assert_eq!(zeilen.len(), 2);
+        assert_eq!(zeilen[0].links, "j-pop");
+        assert_eq!(zeilen[0].rechts, "J-Pop");
+        assert!(zeilen[0].kommentar.starts_with("# Erklaerung eins"));
+        assert!(zeilen[1].kommentar.contains("# Abschnitt zur Mitte"));
+        assert!(nachweis.contains("# Nachweis am Ende"));
+        datei_schreiben(&karten_pfad, &Datei { zeilen, nachweis }, true).unwrap();
         let roh = std::fs::read_to_string(&karten_pfad).unwrap();
-        assert!(roh.starts_with("# Erklaerung eins\n# Erklaerung zwei\n\nj-pop = J-Pop\njrock = J-Rock\n"));
+        assert!(roh.contains("# Abschnitt zur Mitte\njrock = J-Rock\n"));
+        assert!(roh.ends_with("# Nachweis am Ende\n"));
         // regeln.txt lebt ohne Leerzeichen um das Gleichzeichen:
         let regeln_pfad = dir.join("regeln.txt");
         std::fs::write(&regeln_pfad, "# Kopf\nnetz=1\n").unwrap();
-        let (_, regeln) = datei_teile(&regeln_pfad);
-        datei_schreiben(&regeln_pfad, &regeln, false).unwrap();
+        let (zeilen, nachweis) = datei_teile(&regeln_pfad);
+        datei_schreiben(&regeln_pfad, &Datei { zeilen, nachweis }, false).unwrap();
         assert_eq!(std::fs::read_to_string(&regeln_pfad).unwrap(), "# Kopf\nnetz=1\n");
         let _ = std::fs::remove_dir_all(&dir);
     }

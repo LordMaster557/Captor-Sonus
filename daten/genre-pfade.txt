@@ -16,6 +16,7 @@ K-Gothic = J-Musik\K-Gothic
 J-Gothic = J-Musik\J-Gothic
 J-Alternative = J-Musik\J-Alternative
 OST = OST
+# --- die westlichen Ordner, so wie sie in P:\Musik schon liegen ---
 Gothic Metal = Musik\Gothic Metal
 Gothic = Musik\Gothic
 Dark Wave = Musik\Gothic

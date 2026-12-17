@@ -894,3 +894,25 @@ Suchbegriffe; bei echten Links/Playlists wird die komplette Trackliste gezeigt.
     YouTube-Sperren Einzelner Titel, kein App-Fehler; ein
     Spaeter-Lauf bzw. ein yt-dlp-Update im Werkzeuge-Schrank
     ist die gebuehrliche Antwort.
+- 17.12. ~07:30 Uhr - Daten-Verlust im Editor gefunden und gedreht:
+  Der Diff der letzten Commits zeigte: beim Speichern ueber den
+  Editor waren die Kommentar-Bloecke ZWISCHEN den Paaren weg
+  (die eigenen Abschnitts-Hinweise "Runde 20/21, auf Zuruf"
+  und der westliche-Namen-Kopf in genre-pfade). Der alte Parser
+  hatte nur den Kopf vor der ersten Inhalt-Zeile gerettet.
+  Fix: datei_teile puffert jetzt jeden Kommentar und jede leere
+  Zeile und haengt ihn ans naechste Paar (Paar.kommentar), was
+  nach der letzten Zeile uebrigen Kram landet im Datei-Nachweis;
+  datei_schreiben setzt alles an seinen Platz. Frontend traegt
+  die Struktur {zeilen, nachweis}. Der Test prueft jetzt auch
+  Mitte-und-Nachweis-Kommentare (19/19 gruen).
+  Wiederherstellung: die verlorenen Bloecke aus d5a8efd zurueck
+  in die Arbeitsdateien geholt (Kommentare stehen wieder, die
+  Paare waren unveraendert).
+  Dazu: daten/ aus der Git-Verfolgung genommen (.gitignore):
+  die Regel-Dateien sind persoenliche Konfiguration (eigene
+  Pfade, eigene Karten), gehoeren nicht in ein oeffentliches
+  Repo; die portable Zip shippingt nach wie vor Default-Dateien
+  mit, Source-User bauen ihre ueber den Editor auf. Alte
+  Historien behalten die alten Dateien - wie bei der Mail:
+  oeffentliche Historien bau ich nicht um.

@@ -123,8 +123,9 @@
     var weg = document.createElement('button'); weg.type = 'button'; weg.className = 'weg';
     weg.textContent = '✕'; weg.title = t('editor_zeile_weg');
     weg.onclick = function(){
-      var idx = editorDaten[feld].indexOf(p);
-      if (idx >= 0) editorDaten[feld].splice(idx, 1);
+      var listen = editorDaten[feld].zeilen;
+      var idx = listen.indexOf(p);
+      if (idx >= 0) { listen.splice(idx, 1); }
       pane.removeChild(zeile);
     };
     var wahl = feld === 'regeln' ? REGEL_AUSWAHL[p.links] : null;
@@ -169,13 +170,17 @@
   function editorPaneZeichnen(paneId, feld){
     var pane = document.getElementById(paneId);
     pane.innerHTML = '';
-    editorDaten[feld].forEach(function(p){ editorZeileBauen(pane, feld, p); });
+    // editorDaten[feld] ist ein Datei-Objekt {zeilen, nachweis}; die
+    // Kommentare in zeilen[].kommentar zeigt das Pane nicht - sie reisen
+    // beim Speichern im Hintergrund mit (Verlust-Fix 2026-12-17).
+    var listen = editorDaten[feld].zeilen;
+    listen.forEach(function(p){ editorZeileBauen(pane, feld, p); });
     var hinzu = document.createElement('button'); hinzu.type = 'button';
     hinzu.className = 'editor-hinzufuegen';
     hinzu.textContent = t('editor_zeile_hinzufuegen');
     hinzu.onclick = function(){
-      var neu = { links: '', rechts: '' };
-      editorDaten[feld].push(neu);
+      var neu = { kommentar: '', links: '', rechts: '' };
+      listen.push(neu);
       editorZeileBauen(pane, feld, neu);
     };
     pane.appendChild(hinzu);
@@ -190,10 +195,11 @@
 
   async function editorSpeichernJetzt(){
     for (var feld of ['karten', 'pfade', 'regeln']) {
-      editorDaten[feld] = editorDaten[feld].map(function(p){
-        if (p._w) { return { links: p.links, rechts: p._w.value }; }
-        if (p._c) { return { links: p.links, rechts: p._c.checked ? '1' : '' }; }
-        return { links: (p._l ? p._l.value : p.links || '').trim(),
+      editorDaten[feld].zeilen = editorDaten[feld].zeilen.map(function(p){
+        if (p._w) { return { kommentar: p.kommentar || '', links: p.links, rechts: p._w.value }; }
+        if (p._c) { return { kommentar: p.kommentar || '', links: p.links, rechts: p._c.checked ? '1' : '' }; }
+        return { kommentar: p.kommentar || '',
+                 links: (p._l ? p._l.value : p.links || '').trim(),
                  rechts: (p._r ? p._r.value : p.rechts || '').trim() };
       });
     }
