@@ -254,6 +254,25 @@
   html[data-look="tinte"] .dialog button.ja{color:#140818}
   .dialog button.nein{background:transparent;color:var(--muted);border:1px solid var(--line)}
   .dialog button.nein:hover{color:var(--text)}
+  /* Der Regeln-&-Genre-Editor (v0.2): breiter Dialog, drei Reiter in
+     derselben Schiene wie der Look-Schalter, Zeilenlisten statt Notepad. */
+  .dialog.editor{width:min(680px,92vw);max-height:86vh;display:flex;flex-direction:column}
+  .editor-tabs{display:flex;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:7px;padding:3px;gap:3px;margin:10px 0 8px}
+  .editor-hinweis{margin:0 0 8px}
+  .editor-pane{overflow:auto;display:flex;flex-direction:column;gap:6px;min-height:120px;max-height:46vh}
+  .editor-zeile{display:flex;gap:6px;align-items:center}
+  .editor-zeile input{
+    flex:1;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:7px;
+    color:var(--text);font:inherit;font-size:13px;padding:6px 9px;outline:none;min-width:0;
+  }
+  .editor-zeile input.rechts{flex:1.25}
+  .editor-zeile .weg{border:none;background:transparent;color:var(--muted);cursor:pointer;font-size:14px;padding:2px 6px}
+  .editor-zeile .weg:hover{color:var(--text)}
+  .editor-hinzufuegen{
+    align-self:flex-start;border:1px dashed var(--line);background:transparent;color:var(--muted);
+    border-radius:7px;font:inherit;font-size:12px;padding:5px 12px;cursor:pointer;
+  }
+  .editor-hinzufuegen:hover{color:var(--text);border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
 </style>
 </head>
 <body>
@@ -413,7 +432,7 @@
           </div>
           <div class="knopfzeile">
             <button id="standKnopf" class="start" onclick="zeigeStand()" data-i18n="btn_stand">Stand anzeigen</button>
-            <button id="merkerKnopf" class="start" onclick="zeigeMerker()" data-i18n="btn_merker">Regeln &amp; Merker</button>
+            <button id="merkerKnopf" class="start" onclick="editorOeffnen()" data-i18n="btn_merker">Regeln &amp; Genres</button>
             <button id="explorerSortKnopf" class="start" onclick="explorerOeffnen('regal', 'sortlog')" data-i18n="btn_explorer">In Explorer öffnen</button>
           </div>
         </div>
@@ -485,6 +504,28 @@ https://open.spotify.com/album/..."></textarea>
       <div class="knopfe">
         <button type="button" class="nein" id="dlgNein" data-i18n="dlg_nein">Nein</button>
         <button type="button" class="ja" id="dlgJa" data-i18n="dlg_ja">Ja</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Der Regeln-&-Genre-Editor (v0.2 Headline): Karten, Regal-Pfade und
+       Regeln als Struktur-UI statt Notepad. Die Kommentar-Koepfe der Dateien
+       bleiben beim Schreiben erhalten - das Backendsortiment darueber. -->
+  <div id="editorSchleier" class="schleier verborgen">
+    <div class="dialog editor" role="dialog" aria-modal="true">
+      <h2 data-i18n="editor_titel">Regeln &amp; Genres</h2>
+      <div class="editor-tabs">
+        <button type="button" class="look-knopf aktiv" id="tabKarten" onclick="editorTab('karten')" data-i18n="tab_karten">Genre-Karten</button>
+        <button type="button" class="look-knopf" id="tabPfade" onclick="editorTab('pfade')" data-i18n="tab_pfade">Regal-Pfade</button>
+        <button type="button" class="look-knopf" id="tabRegeln" onclick="editorTab('regeln')" data-i18n="tab_regeln">Regeln</button>
+      </div>
+      <p class="editor-hinweis" data-i18n="editor_hinweis"></p>
+      <div id="editorKarten" class="editor-pane"></div>
+      <div id="editorPfade" class="editor-pane verborgen"></div>
+      <div id="editorRegeln" class="editor-pane verborgen"></div>
+      <div class="knopfe">
+        <button type="button" class="nein" id="editorSchliessen" data-i18n="editor_abbrechen">Schliessen</button>
+        <button type="button" class="ja" id="editorSpeichern" data-i18n="editor_speichern">Speichern</button>
       </div>
     </div>
   </div>

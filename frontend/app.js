@@ -75,17 +75,97 @@
       log.textContent = t('fehler_prefix') + e + '\n';
     }
   }
-  // Phase 3: die echten Regeln und Merker-Dateien lesen und zeigen.
-  async function zeigeMerker(){
-    var log = document.getElementById('sortlog');
-    log.textContent = '';
+  // ---------------- Regeln-&-Genre-Editor (v0.2) ----------------
+  // Drei Dateien als Zeilenlisten: laden, pflegen, speichern. Die
+  // Kommentar-Koepfe haelt das Backend, hier geht es nur um die Zeilen -
+  // so wird aus dem Notepad-Weg ein echter Editor, ohne dass Erklaerungen
+  // in den Daten-Dateien verloren gehen.
+  var editorDaten = { karten: [], pfade: [], regeln: [] };
+  var editorAktiv = 'karten';
+
+  async function editorOeffnen(){
     try {
-      var antwort = await window.__TAURI__.core.invoke('merker');
-      log.textContent = antwort;
+      var inhalt = await window.__TAURI__.core.invoke('editor_laden');
+      editorDaten = inhalt;
+      editorZeichnen();
+      document.getElementById('editorSchleier').classList.remove('verborgen');
     } catch (e) {
-      log.textContent = t('fehler_prefix') + e + '\n';
+      sortStatus(t('fehler_prefix') + e);
     }
   }
+
+  function editorTab(welcher){
+    editorAktiv = welcher;
+    document.getElementById('tabKarten').classList.toggle('aktiv', welcher === 'karten');
+    document.getElementById('tabPfade').classList.toggle('aktiv', welcher === 'pfade');
+    document.getElementById('tabRegeln').classList.toggle('aktiv', welcher === 'regeln');
+    document.getElementById('editorKarten').classList.toggle('verborgen', welcher !== 'karten');
+    document.getElementById('editorPfade').classList.toggle('verborgen', welcher !== 'pfade');
+    document.getElementById('editorRegeln').classList.toggle('verborgen', welcher !== 'regeln');
+  }
+
+  // Eine Zeile bauen und an das Pane haengen: links der Name, rechts der
+  // Wert, dazu ein X zum Entfernen. Die Input-Referenzen liegen am Paar,
+  // damit das Speichern sammeln kann, ohne den Baum neu zu laufen.
+  function editorZeileBauen(pane, feld, p){
+    var zeile = document.createElement('div'); zeile.className = 'editor-zeile';
+    var l = document.createElement('input'); l.type = 'text'; l.value = p.links || '';
+    var r = document.createElement('input'); r.type = 'text'; r.className = 'rechts'; r.value = p.rechts || '';
+    var weg = document.createElement('button'); weg.type = 'button'; weg.className = 'weg';
+    weg.textContent = '✕'; weg.title = t('editor_zeile_weg');
+    weg.onclick = function(){
+      var idx = editorDaten[feld].indexOf(p);
+      if (idx >= 0) editorDaten[feld].splice(idx, 1);
+      pane.removeChild(zeile);
+    };
+    zeile.appendChild(l); zeile.appendChild(r); zeile.appendChild(weg);
+    pane.appendChild(zeile);
+    p._l = l; p._r = r;
+    return zeile;
+  }
+
+  function editorPaneZeichnen(paneId, feld){
+    var pane = document.getElementById(paneId);
+    pane.innerHTML = '';
+    editorDaten[feld].forEach(function(p){ editorZeileBauen(pane, feld, p); });
+    var hinzu = document.createElement('button'); hinzu.type = 'button';
+    hinzu.className = 'editor-hinzufuegen';
+    hinzu.textContent = t('editor_zeile_hinzufuegen');
+    hinzu.onclick = function(){
+      var neu = { links: '', rechts: '' };
+      editorDaten[feld].push(neu);
+      editorZeileBauen(pane, feld, neu);
+    };
+    pane.appendChild(hinzu);
+  }
+
+  function editorZeichnen(){
+    editorPaneZeichnen('editorKarten', 'karten');
+    editorPaneZeichnen('editorPfade', 'pfade');
+    editorPaneZeichnen('editorRegeln', 'regeln');
+    editorTab(editorAktiv);
+  }
+
+  async function editorSpeichernJetzt(){
+    for (var feld of ['karten', 'pfade', 'regeln']) {
+      editorDaten[feld] = editorDaten[feld].map(function(p){
+        return { links: (p._l ? p._l.value : p.links || '').trim(),
+                 rechts: (p._r ? p._r.value : p.rechts || '').trim() };
+      });
+    }
+    try {
+      await window.__TAURI__.core.invoke('editor_speichern', editorDaten);
+      document.getElementById('editorSchleier').classList.add('verborgen');
+      sortStatus(t('editor_gespeichert'));
+    } catch (e) {
+      sortStatus(t('fehler_prefix') + e);
+    }
+  }
+
+  document.getElementById('editorSpeichern').onclick = editorSpeichernJetzt;
+  document.getElementById('editorSchliessen').onclick = function(){
+    document.getElementById('editorSchleier').classList.add('verborgen');
+  };
   // "In Explorer oeffnen": der Ordner des jeweiligen Bereichs in Windows
   // Explorer oeffnen. Das Backend prueft die Existenz; leere Felder und
   // Fehler melden sich freundlich im Log des Bereichs.

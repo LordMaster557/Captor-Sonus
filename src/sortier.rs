@@ -888,6 +888,111 @@ pub fn status(regal: String, stapel: String) -> Result<String, String> {
     Ok(out)
 }
 
+/// Ein Paar aus einer Daten-Datei: links der Name (aus dem Netz bzw. der
+/// Schluessel), rechts der Wert (Genre-Ordner bzw. Pfad bzw. Einstellung).
+#[derive(serde::Serialize, Clone)]
+pub struct Paar {
+    pub links: String,
+    pub rechts: String,
+}
+
+/// Alles, was der Editor brauche: die drei Dateien als Zeilen plus ihre
+/// Kommentar-Koepfe, damit beim Schreiben nichts von der Erklaerung
+/// verloren geht.
+#[derive(serde::Serialize)]
+pub struct EditorInhalt {
+    pub karten: Vec<Paar>,
+    pub pfade: Vec<Paar>,
+    pub regeln: Vec<Paar>,
+}
+
+/// Eine Datei in Kommentar-Kopf (Zeilen vor dem ersten Inhalt, inklusive
+/// leerer Zeilen und Raute-Zeilen dazwischen am Anfang) und Paare teilen.
+/// Zeilen hinter dem ersten Inhalt, die kein '=' haben, fallen raus - die
+/// gibt es in unseren Daten-Dateien nicht, und wenn doch, soll der Editor
+/// sie nicht verschlucken, sondern sichtbar machen: sie tauchen als Paar
+/// mit leerem rechts auf.
+fn datei_teile(pfad: &std::path::Path) -> (String, Vec<Paar>) {
+    let roh = std::fs::read_to_string(pfad).unwrap_or_default();
+    let mut kopf = String::new();
+    let mut paare = Vec::new();
+    let mut im_kopf = true;
+    for zeile in roh.lines() {
+        let z = zeile.trim();
+        if im_kopf && (z.is_empty() || z.starts_with('#')) {
+            kopf.push_str(zeile);
+            kopf.push('\n');
+            continue;
+        }
+        im_kopf = false;
+        if z.is_empty() || z.starts_with('#') {
+            continue;
+        }
+        match z.split_once('=') {
+            Some((l, r)) => paare.push(Paar {
+                links: l.trim().to_string(),
+                rechts: r.trim().to_string(),
+            }),
+            None => paare.push(Paar {
+                links: z.to_string(),
+                rechts: String::new(),
+            }),
+        }
+    }
+    (kopf, paare)
+}
+
+/// Datei schreiben: Kommentar-Kopf bleibt wie er war, dahinter die Paare
+/// im UI-Stand. `mit_leerzeichen` unterschiedlich: die Karten- und
+/// Pfad-Dateien leben von " links = rechts ", regeln.txt von "links=rechts".
+fn datei_schreiben(pfad: &std::path::Path, paare: &[Paar], mit_leerzeichen: bool) -> Result<(), String> {
+    let kopf = datei_teile(pfad).0;
+    let mut inhalt = kopf;
+    for p in paare {
+        if p.links.trim().is_empty() {
+            continue;
+        }
+        if mit_leerzeichen {
+            inhalt.push_str(&format!("{} = {}\n", p.links.trim(), p.rechts.trim()));
+        } else {
+            inhalt.push_str(&format!("{}={}\n", p.links.trim(), p.rechts.trim()));
+        }
+    }
+    std::fs::write(pfad, inhalt).map_err(|e| format!("{} schreiben: {e}", pfad.display()))
+}
+
+/// Der Editor-Ladevorgang: drei Dateien, drei Zeilenlisten. Fehlt eine
+/// Datei, kommt einfach eine leere Liste - anlegen kann sie der Editor.
+#[tauri::command]
+pub fn editor_laden() -> Result<EditorInhalt, String> {
+    let ordner = merker_ordner()
+        .ok_or_else(|| "Die Regeln- und Merker-Dateien wurden nicht gefunden.".to_string())?;
+    let (_kopf_karten, karten) = datei_teile(&ordner.join("genre-karten.txt"));
+    let (_kopf_pfade, pfade) = datei_teile(&ordner.join("genre-pfade.txt"));
+    let (_kopf_regeln, regeln) = datei_teile(&ordner.join("regeln.txt"));
+    Ok(EditorInhalt {
+        karten,
+        pfade,
+        regeln,
+    })
+}
+
+/// Der Editor-Speichervorgang: schreibt die drei Dateien im UI-Stand,
+/// jeweils mit ihrem erhaltenen Kommentar-Kopf.
+#[tauri::command]
+pub fn editor_speichern(
+    karten: Vec<Paar>,
+    pfade: Vec<Paar>,
+    regeln: Vec<Paar>,
+) -> Result<(), String> {
+    let ordner = merker_ordner()
+        .ok_or_else(|| "Die Regeln- und Merker-Dateien wurden nicht gefunden.".to_string())?;
+    datei_schreiben(&ordner.join("genre-karten.txt"), &karten, true)?;
+    datei_schreiben(&ordner.join("genre-pfade.txt"), &pfade, true)?;
+    datei_schreiben(&ordner.join("regeln.txt"), &regeln, false)?;
+    Ok(())
+}
+
 // "Karte anlegen": ein Genre, das das Netz brachte und noch keine Karte
 // hatte, bekommt mit einem Klick eine: das Paar wandert an genre-karten.txt
 // (Der Kommentar-Kopf bleibt, wie er ist), und der naechste Plan rechnet
