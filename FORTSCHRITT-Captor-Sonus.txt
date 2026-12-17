@@ -991,3 +991,4 @@ Suchbegriffe; bei echten Links/Playlists wird die komplette Trackliste gezeigt.
   Muster), fuenf neue Schluessel in vier Sprachen.
   Zwei Tests: Normalisierung fuer den Album-Vergleich und
   600x600-Hochskalierung der iTunes-Adresse.
+- 17.12. ~08:45 Uhr - Wortlaut: der Knopf heisst jetzt "Cover nachpflegen" (User-Wunsch; EN "Refresh covers", ZH "更新封面", JA "カバーを更新"). Technik bleibt: cover_nachuesten.

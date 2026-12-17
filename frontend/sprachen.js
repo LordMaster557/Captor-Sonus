@@ -37,7 +37,7 @@ var SPRACHEN = {
     sp_fertig_weitere: '… und {n} weitere (stehen im Log).',
     wt_cover_label: 'Ordner mit alten Dateien (Regal oder Download)',
     wt_cover_ph: 'z.B. D:\\Download\\YT-Music-Download-Test\\Sortiert',
-    btn_cover_nachuesten: 'Cover nachrüsten',
+    btn_cover_nachuesten: 'Cover nachpflegen',
     cover_laueft: 'Suche fehlende Cover und brenne sie ein… (Dateien mit Cover bleiben in Ruhe)',
     cover_bericht: '{geprueft} Dateien geprüft: {eingelegt} Cover eingelegt, {schon} hatten schon eins, {fehl} ohne Treffer.',
     btn_explorer: 'In Explorer öffnen',
@@ -189,7 +189,7 @@ var SPRACHEN = {
     sp_fertig_weitere: '… and {n} more (in the log).',
     wt_cover_label: 'Folder with old files (shelf or downloads)',
     wt_cover_ph: 'e.g. D:\\Download\\YT-Music-Download-Test\\Sortiert',
-    btn_cover_nachuesten: 'Retrofit covers',
+    btn_cover_nachuesten: 'Refresh covers',
     cover_laueft: 'Looking for missing covers and embedding them… (files that already have one are left alone)',
     cover_bericht: 'Checked {geprueft} files: {eingelegt} covers embedded, {schon} already had one, {fehl} without a match.',
 
@@ -325,7 +325,7 @@ var SPRACHEN = {
     sp_fertig_weitere: '…还有 {n} 个（见日志）。',
     wt_cover_label: '包含旧文件的文件夹（书架或下载文件夹）',
     wt_cover_ph: '例如 D:\\Download\\YT-Music-Download-Test\\Sortiert',
-    btn_cover_nachuesten: '补嵌封面',
+    btn_cover_nachuesten: '更新封面',
     cover_laueft: '正在查找缺失的封面并嵌入…（已有封面的文件保持不动）',
     cover_bericht: '已检查 {geprueft} 个文件：嵌入 {eingelegt} 个封面，{schon} 个已有封面，{fehl} 个未找到匹配。',
 
@@ -461,7 +461,7 @@ var SPRACHEN = {
     sp_fertig_weitere: '…还有 {n} 件（日志里）。',
     wt_cover_label: '古いファイルのフォルダ（棚またはダウンロード）',
     wt_cover_ph: '例 D:\\Download\\YT-Music-Download-Test\\Sortiert',
-    btn_cover_nachuesten: 'カバーを埋め込む',
+    btn_cover_nachuesten: 'カバーを更新',
     cover_laueft: '欠けているカバーを探して埋め込み中…（既にあるファイルはそのまま）',
     cover_bericht: '{geprueft} ファイルを確認：{eingelegt} 件のカバーを埋め込み、{schon} 件は既にあり、{fehl} 件は該当なし。',
 
